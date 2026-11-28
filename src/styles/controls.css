@@ -1,0 +1,65 @@
+/* 按钮、开关及行内操作。 */
+.button {
+  height: 34px;
+  border-radius: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: filter 110ms,transform 70ms;
+}
+.button svg {
+  width: 15px;
+  height: 15px;
+}
+.button:hover,.icon-button:hover {
+  filter: brightness(1.1);
+}
+button:active {
+  transform: scale(.98);
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--button-text);
+  border-color: transparent;
+}
+.stage-heading {
+  margin-top: 32px;
+}
+.inline-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--secondary);
+  font-size: 11px;
+}
+.switch {
+  border: 0;
+  background: #9db0bf;
+  width: 32px;
+  height: 18px;
+  border-radius: 20px;
+  padding: 2px;
+  transition: background 110ms;
+}
+.switch span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms;
+}
+.switch.on {
+  background: var(--accent);
+}
+.switch.on span {
+  transform: translateX(14px);
+}

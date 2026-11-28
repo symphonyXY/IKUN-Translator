@@ -1,0 +1,62 @@
+{
+  "name": "ikun-translator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows desktop companion for Zotero PDF translation with bundled offline dependencies",
+  "author": {
+    "name": "symphonyXY",
+    "email": "186928221+symphonyXY@users.noreply.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/symphonyXY/IKUN-Translator.git"
+  },
+  "homepage": "https://github.com/symphonyXY/IKUN-Translator#readme",
+  "bugs": "https://github.com/symphonyXY/IKUN-Translator/issues",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "icons": "node scripts/icons.cjs",
+    "dev": "npm run icons && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron . --dev\"",
+    "build": "npm run icons && node scripts/prepare-ui-fonts.mjs && node scripts/prepare-installer.mjs && tsc --noEmit && vite build",
+    "start": "electron .",
+    "prepare:backend": "node scripts/prepare-backend.mjs",
+    "verify:backend": "node scripts/verify-backend.mjs",
+    "verify:desktop": "node scripts/verify-desktop.mjs",
+    "verify:appearance": "node scripts/verify-appearance.mjs",
+    "prepare:integrity": "node scripts/prepare-integrity.mjs",
+    "package:portable": "npm run package:release",
+    "test": "node --test tests/*.test.cjs",
+    "package:release": "npm run build && node scripts/package-release.mjs",
+    "release:publish": "node scripts/publish-release.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"electron/desktop/**/*.cjs\" \"scripts/release/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"electron/desktop/**/*.cjs\" \"scripts/release/**/*.mjs\"",
+    "package:check": "npm run build && node scripts/package-release.mjs --stage-only",
+    "verify:companion": "node scripts/verify-companion.mjs",
+    "verify:environment": "node scripts/verify-environment.mjs",
+    "verify:installer": "node scripts/verify-installer-isolated.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.81.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "electron": "^45.5.0",
+    "electron-builder": "26.18.0",
+    "png-to-ico": "^3.0.2",
+    "prettier": "3.6.2",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "wait-on": "^9.5.1"
+  },
+  "type": "module",
+  "license": "AGPL-3.0-only"
+}

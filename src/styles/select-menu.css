@@ -1,0 +1,82 @@
+/* 自绘下拉控件。 */
+/* Select controls share the same stable surface as the settings workspace. */
+.select-wrap {
+  position: relative;
+  flex: none;
+}
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 140px;
+  height: 36px;
+  padding: 0 11px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+  transition: border-color 110ms,background-color 110ms,transform 70ms;
+}
+.select-trigger:hover,.select-trigger.is-open {
+  background: var(--soft);
+  border-color: color-mix(in srgb,var(--accent) 45%,transparent);
+}
+.select-trigger svg {
+  width: 15px;
+  height: 15px;
+  color: var(--secondary);
+  transition: transform 160ms ease;
+}
+.select-trigger.is-open svg {
+  transform: rotate(180deg);
+}
+.select-menu {
+  position: fixed;
+  z-index: 1000;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px rgba(20,35,52,.18),0 2px 6px rgba(20,35,52,.08);
+  color: var(--text);
+}
+.select-option {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.select-option.is-active {
+  background: var(--soft);
+}
+.select-option.is-selected {
+  color: var(--accent);
+  font-weight: 600;
+}
+.select-option svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+}
+@media(forced-colors:active) {
+  .select-trigger,.select-menu {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  .select-option.is-active {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .select-option.is-selected {
+    color: LinkText;
+  }
+}

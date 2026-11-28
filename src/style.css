@@ -1,0 +1,16 @@
+/* 全局只加载极简石墨配色；保持下面的加载顺序。 */
+@import './styles/base.css';
+@import './styles/tokens.css';
+@import './styles/workspace.css';
+@import './styles/cards.css';
+@import './styles/controls.css';
+@import './styles/progress.css';
+@import './styles/panels.css';
+@import './styles/settings.css';
+@import './styles/interaction.css';
+@import './styles/select-menu.css';
+@import './styles/glass.css';
+@import './styles/theme-switch.css';
+@import './styles/glass-variants.css';
+@import './styles/status.css';
+@import './styles/palettes/graphite.css';

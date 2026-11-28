@@ -1,0 +1,143 @@
+/* 玻璃材质与内容表面的覆盖层。 */
+/* Layered surfaces: Windows backdrop remains visible through the document root. */
+:root[data-native=true]:not([data-material=solid]) {
+  background: transparent;
+}
+:root {
+  --glass-edge: rgba(255,255,255,.80);
+  --glass-low-edge: rgba(87,121,150,.16);
+  --glass-sheen: rgba(255,255,255,.25);
+  --glass-shade: rgba(67,99,130,.11);
+  --glass-menu: rgba(249,252,255,.90);
+}
+:root[data-theme=dark] {
+  --glass-edge: rgba(217,235,252,.25);
+  --glass-low-edge: rgba(5,13,24,.35);
+  --glass-sheen: rgba(214,235,255,.08);
+  --glass-shade: rgba(0,8,18,.20);
+  --glass-menu: rgba(29,43,58,.92);
+}
+:root:not([data-material=solid]) .app {
+  background: radial-gradient(ellipse at 80% 8%,rgba(181,211,231,.34),transparent 42%),radial-gradient(ellipse at 31% 83%,rgba(165,195,215,.23),transparent 48%),linear-gradient(135deg,#e5eff7,#f2f7fb 52%,#dbe9f3);
+}
+:root[data-theme=dark]:not([data-material=solid]) .app {
+  background: radial-gradient(ellipse at 80% 8%,rgba(93,136,171,.19),transparent 42%),radial-gradient(ellipse at 31% 83%,rgba(67,105,135,.18),transparent 48%),linear-gradient(135deg,#192738,#111b28 54%,#1b3041);
+}
+:root[data-native=true][data-material=standard] .app {
+  background: radial-gradient(ellipse at 80% 8%,rgba(181,211,231,.20),transparent 42%),linear-gradient(135deg,color-mix(in srgb,var(--bg) 64%,transparent),color-mix(in srgb,var(--bg) 48%,transparent));
+}
+:root[data-native=true][data-material=clear] .app {
+  background: radial-gradient(ellipse at 80% 8%,rgba(181,211,231,.16),transparent 42%),linear-gradient(135deg,color-mix(in srgb,var(--bg) 45%,transparent),color-mix(in srgb,var(--bg) 32%,transparent));
+}
+:root[data-theme=dark][data-native=true][data-material=standard] .app {
+  background: radial-gradient(ellipse at 80% 8%,rgba(93,136,171,.14),transparent 42%),linear-gradient(135deg,rgba(20,29,41,.72),rgba(20,29,41,.58));
+}
+:root[data-theme=dark][data-native=true][data-material=clear] .app {
+  background: radial-gradient(ellipse at 80% 8%,rgba(93,136,171,.11),transparent 42%),linear-gradient(135deg,rgba(20,29,41,.58),rgba(20,29,41,.45));
+}
+:root:not([data-material=solid]) .glass,:root:not([data-material=solid]) .settings-panel,:root:not([data-material=solid]) .select-menu,:root:not([data-material=solid]) .nav-indicator {
+  border-color: var(--glass-low-edge);
+  border-top-color: var(--glass-edge);
+  background-image: linear-gradient(140deg,var(--glass-sheen),transparent 50%);
+  box-shadow: inset 0 1px var(--glass-edge),inset 1px 0 rgba(255,255,255,.13),0 12px 30px var(--glass-shade);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+:root:not([data-material=solid]) .settings-panel {
+  background-color: var(--glass);
+}
+:root:not([data-material=solid]) .select-menu {
+  background-color: var(--glass-menu);
+}
+:root[data-material=clear] .settings-panel {
+  background-color: color-mix(in srgb,var(--panel) 72%,transparent);
+}
+:root[data-material=solid] .settings-panel,:root[data-material=solid] .select-menu {
+  background: var(--panel);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+@media(forced-colors:active) {
+  :root:not([data-material=solid]) .app,:root:not([data-material=solid]) .settings-panel,:root:not([data-material=solid]) .select-menu,:root:not([data-material=solid]) .glass,:root:not([data-material=solid]) .nav-indicator {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+/* Give the main informational surfaces a little more of the backdrop. */
+:root[data-material=standard] .glass,:root[data-material=standard] .settings-panel,:root[data-material=standard] .checks,:root[data-material=standard] .callout {
+  background-color: color-mix(in srgb,var(--panel) 72%,transparent);
+}
+:root[data-material=clear] .glass,:root[data-material=clear] .settings-panel,:root[data-material=clear] .checks,:root[data-material=clear] .callout {
+  background-color: color-mix(in srgb,var(--panel) 60%,transparent);
+}
+:root:not([data-material=solid]) .checks,:root:not([data-material=solid]) .callout {
+  background-image: linear-gradient(140deg,var(--glass-sheen),transparent 50%);
+  border-color: var(--glass-low-edge);
+  border-top-color: var(--glass-edge);
+  box-shadow: inset 0 1px var(--glass-edge),0 8px 24px var(--glass-shade);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+@media(forced-colors:active) {
+  :root:not([data-material=solid]) .glass,:root:not([data-material=solid]) .settings-panel,:root:not([data-material=solid]) .checks,:root:not([data-material=solid]) .callout {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+/* Task surfaces share the window tint; history keeps a stable, readable row surface. */
+:root[data-material=standard] .task,:root[data-material=standard] .empty,:root[data-material=standard] .history-list,:root[data-material=standard] .search {
+  background-color: color-mix(in srgb,var(--panel) 76%,transparent);
+}
+:root[data-material=clear] .task,:root[data-material=clear] .empty,:root[data-material=clear] .history-list,:root[data-material=clear] .search {
+  background-color: color-mix(in srgb,var(--panel) 64%,transparent);
+}
+:root:not([data-material=solid]) .task,:root:not([data-material=solid]) .empty,:root:not([data-material=solid]) .search {
+  border-color: var(--glass-low-edge);
+  border-top-color: var(--glass-edge);
+  background-image: linear-gradient(140deg,var(--glass-sheen),transparent 55%);
+  box-shadow: inset 0 1px var(--glass-edge),0 8px 24px var(--glass-shade);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+:root:not([data-material=solid]) .history-list {
+  border-color: var(--glass-low-edge);
+  border-top-color: var(--glass-edge);
+  box-shadow: inset 0 1px var(--glass-edge),0 8px 24px var(--glass-shade);
+}
+@media(forced-colors:active) {
+  :root:not([data-material=solid]) .task,:root:not([data-material=solid]) .empty,:root:not([data-material=solid]) .history-list,:root:not([data-material=solid]) .search {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+/* One opacity setting for every light/dark content surface. */
+:root {
+  --surface-opacity: 72%;
+}
+:root[data-material=standard] {
+  --surface-opacity: 72%;
+}
+:root[data-material=clear] {
+  --surface-opacity: 60%;
+}
+:root[data-material=solid] {
+  --surface-opacity: 100%;
+}
+:root[data-material] :is(.glass,.panel,.callout,.search,.select-menu,.nav-indicator,.demo-badge,.toast) {
+  background-color: color-mix(in srgb,var(--panel) var(--surface-opacity),transparent);
+}
+@media(forced-colors:active) {
+  :root[data-material] :is(.glass,.panel,.callout,.search,.select-menu,.nav-indicator,.demo-badge,.toast) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}

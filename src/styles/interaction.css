@@ -1,0 +1,62 @@
+/* 动画降级、高对比度和窄窗口布局。 */
+.inactive .progress-light,.progress-light.paused {
+  animation-play-state: paused;
+}
+:root[data-material=solid] .glass,:root[data-material=solid] .nav-indicator,:root[data-material=solid] .callout {
+  background: var(--panel);
+  backdrop-filter: none;
+}
+:root[data-material=clear] .glass {
+  background: color-mix(in srgb,var(--panel) 65%,transparent);
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .001ms!important;
+    transition-duration: .001ms!important;
+  }
+  .focus {
+    transform: none!important;
+  }
+  .shine {
+    display: none;
+  }
+}
+:root[data-motion=off] .focus {
+  transform: none!important;
+}
+:root[data-motion=off] .shine {
+  display: none;
+}
+:root[data-motion=off] .progress-light {
+  animation: none;
+}
+:root[data-motion=off] .nav-indicator {
+  transition: none;
+}
+@media(forced-colors:active) {
+  .glass,.panel,.nav-indicator {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    backdrop-filter: none;
+  }
+  .button.primary {
+    forced-color-adjust: auto;
+  }
+}
+@media(max-width:950px) {
+  aside {
+    width: 180px;
+  }
+  .main-inner {
+    padding: 32px 28px;
+  }
+  .metrics-note {
+    display: none;
+  }
+  .metrics {
+    grid-template-columns: repeat(3,1fr);
+  }
+}
+:root[data-native=true]:not([data-material=solid]) .app {
+  background: linear-gradient(145deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 72%,transparent));
+}

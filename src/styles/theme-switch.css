@@ -1,0 +1,134 @@
+/* 主题切换控件及辅助按钮。 */
+/* Three-position theme selector. */
+.theme-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3,40px);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.07);
+  flex: none;
+}
+.theme-switch-indicator {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 40px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.theme-switch button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  border-radius: 7px;
+}
+.theme-switch button[aria-checked=true] {
+  color: var(--text);
+}
+.theme-switch button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.5;
+}
+:root[data-motion=off] .theme-switch-indicator {
+  transition: none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .theme-switch-indicator {
+    transition: none;
+  }
+}
+@media(forced-colors:active) {
+  .theme-switch {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  .theme-switch-indicator {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .theme-switch button {
+    color: CanvasText;
+  }
+  .theme-switch button[aria-checked=true] {
+    color: HighlightText;
+  }
+}
+.theme-switch button:hover,.theme-switch button:focus-visible {
+  z-index: 3;
+}
+.theme-tooltip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translate(-50%,4px);
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  box-shadow: 0 5px 16px rgba(0,0,0,.14);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 110ms ease,transform 110ms ease,visibility 0s linear 110ms;
+}
+.theme-switch button:hover .theme-tooltip,.theme-switch button:focus-visible .theme-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%,0);
+  transition-delay: 0s;
+}
+:root[data-motion=off] .theme-tooltip {
+  transition: none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .theme-tooltip {
+    transition: none;
+  }
+}
+@media(forced-colors:active) {
+  .theme-tooltip {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}
+/* Bright, lightly tinted secondary controls in the light theme. */
+:root[data-theme=light] .button:not(.primary),:root[data-theme=light] .select-trigger {
+  background: rgba(255,255,255,.55);
+  border-color: rgba(96,125,145,.24);
+  color: var(--text);
+}
+:root[data-theme=light] .button:not(.primary):hover,:root[data-theme=light] .select-trigger:hover,:root[data-theme=light] .select-trigger.is-open {
+  background: rgba(255,255,255,.82);
+}
+:root[data-theme=light][data-material=standard] {
+  --surface-opacity: 78%;
+}
+@media(forced-colors:active) {
+  :root[data-theme=light] .button:not(.primary),:root[data-theme=light] .select-trigger,:root[data-theme=light] .button:not(.primary):hover,:root[data-theme=light] .select-trigger:hover,:root[data-theme=light] .select-trigger.is-open {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}

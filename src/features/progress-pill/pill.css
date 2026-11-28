@@ -1,0 +1,269 @@
+html.pill-window,html.pill-window body,html.pill-window #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent!important;
+  overflow: hidden;
+}
+.progress-pill {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 292px;
+  height: 56px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 28px;
+  color: var(--text);
+  background: color-mix(in srgb,var(--panel) 96%,transparent);
+  box-shadow: inset 0 -1px 0 var(--line);
+  font-family: 'Segoe UI Variable','Segoe UI','Microsoft YaHei UI','IKUN Offline Sans',sans-serif;
+  -webkit-app-region: drag;
+  user-select: none;
+  animation: pill-enter 220ms cubic-bezier(.2,.95,.3,1.14) both;
+  transition: filter 120ms;
+  isolation: isolate;
+}
+:root[data-theme=dark] .progress-pill {
+  color: var(--text);
+  border-color: var(--glass-edge);
+  background: color-mix(in srgb,var(--panel) 96%,transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+/* Transparent breathing room keeps the antialiased arc inside the HWND at 150% DPI. */
+html.pill-window #root {
+  display: grid;
+  place-items: center;
+}
+.progress-pill {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background-clip: padding-box;
+  overflow: hidden;
+  transition: border-color 120ms;
+}
+.progress-pill:hover {
+  border-color: rgba(255,255,255,.98);
+}
+:root[data-theme=dark] .progress-pill:hover {
+  border-color: var(--line);
+}
+.progress-pill .pill-detail,.progress-pill .pill-count {
+  color: var(--secondary);
+}
+.progress-pill {
+  -webkit-app-region: no-drag;
+  touch-action: none;
+  cursor: grab;
+}
+.progress-pill:active {
+  cursor: grabbing;
+}
+.pill-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.pill-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+}
+:root[data-theme=dark] .pill-icon {
+  color: var(--accent);
+}
+.pill-body {
+  min-width: 0;
+  flex: 1;
+}
+.pill-heading {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  line-height: 15px;
+}
+.pill-heading strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.pill-count {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.pill-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 14px;
+  font-size: 10px;
+  color: var(--secondary);
+}
+.pill-detail span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pill-detail b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme=dark] :is(.pill-detail,.pill-count) {
+  color: var(--secondary);
+}
+.pill-track {
+  margin-top: 4px;
+  height: 3px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.pill-track>div {
+  height: 100%;
+  position: relative;
+  transform-origin: left;
+  background: var(--accent);
+  transition: transform 650ms cubic-bezier(.2,.8,.2,1);
+  border-radius: 3px;
+}
+:root[data-theme=dark] .pill-track>div {
+  background: var(--accent);
+}
+.pill-track i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);
+  animation: pill-shimmer 1900ms linear infinite;
+}
+.pill-open {
+  width: 24px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,255,255,.18);
+  color: inherit;
+  opacity: 0;
+  transition: opacity 120ms;
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pill-open svg {
+  width: 15px;
+  height: 15px;
+}
+.progress-pill:hover .pill-open,.pill-open:focus-visible {
+  opacity: 1;
+}
+.pill-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.progress-pill.success .pill-icon {
+  color: #216347;
+}
+.progress-pill.success .pill-track>div {
+  background: #287650;
+}
+.progress-pill.failure .pill-icon {
+  color: #a12d42;
+}
+.progress-pill.failure .pill-track>div {
+  background: #a12d42;
+}
+:root[data-theme=dark] .success .pill-icon {
+  color: #9ddbb1;
+}
+:root[data-theme=dark] .failure .pill-icon {
+  color: #ffacb8;
+}
+.progress-pill.leaving {
+  animation: pill-leave 180ms ease-in both;
+}
+:root[data-material=solid] .progress-pill {
+  background: var(--panel);
+}
+:root[data-theme=dark][data-material=solid] .progress-pill {
+  background: var(--panel);
+}
+@keyframes pill-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes pill-leave {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(.985);
+  }
+}
+@keyframes pill-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+:root[data-motion=off] .progress-pill,:root[data-motion=off] .pill-track i {
+  animation: none;
+}
+:root[data-motion=off] .pill-track>div {
+  transition: none;
+}
+:root[data-motion=off] .leaving {
+  opacity: 0;
+}
+@media(prefers-reduced-motion:reduce) {
+  .progress-pill,.pill-track i {
+    animation: none;
+  }
+  .pill-track>div {
+    transition: none;
+  }
+  .progress-pill.leaving {
+    opacity: 0;
+  }
+}
+@media(forced-colors:active) {
+  .progress-pill {
+    background: Canvas!important;
+    color: CanvasText;
+    border-color: CanvasText;
+    filter: none;
+  }
+  .pill-icon,.pill-detail,.pill-count,.progress-pill.success .pill-icon,.progress-pill.failure .pill-icon {
+    color: CanvasText!important;
+  }
+  .pill-track {
+    background: GrayText;
+  }
+  .pill-track>div {
+    background: Highlight!important;
+  }
+  .pill-open {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}

@@ -1,0 +1,30 @@
+// 为受信任主窗口注册有限的自检操作；文件位置由主进程决定，渲染层不能任意读写路径。
+const path=require('node:path');const fs=require('node:fs/promises');
+const {ZoteroManager}=require('./zotero.cjs');const {Diagnostics}=require('./diagnostics.cjs');
+const {repairResources}=require('./repair.cjs');
+function registerEnvironment({handle,app,win,shell,dialog,clipboard,resources,dataDir,sidecar,settings,hub}){
+ const zotero=new ZoteroManager({resources,dataDir}),diagnostics=new Diagnostics({resources,dataDir,sidecar,zotero,settings,hub});
+ handle('environment:get',()=>diagnostics.summary());handle('environment:check',()=>diagnostics.run());handle('environment:logs',()=>diagnostics.logs());
+ handle('environment:port',()=>diagnostics.switchPort());
+ handle('environment:copy',async()=>{const address=`http://127.0.0.1:${sidecar.snapshot().port}`;await clipboard.writeText(address);return address;});
+ handle('environment:folder',async kind=>{const directory=kind==='resources'?resources:kind==='data'?dataDir:null;if(!directory)throw Error('目录选项无效');const error=await shell.openPath(directory);if(error)throw Error('无法打开目录，请检查权限');});
+ let repairing=false;
+ handle('environment:repair',async kind=>{
+  if(!['python','assets','plugin'].includes(kind))throw Error('修复项目无效');if(repairing)throw Error('资源修复正在进行');repairing=true;
+  try{const result=await dialog.showOpenDialog(win,{title:'选择同版本完整离线包目录（包含 resources 文件夹）',properties:['openDirectory']});if(result.canceled||!result.filePaths.length)return {canceled:true};return {...await repairResources({kind,source:result.filePaths[0],resources,sidecar,hub}),canceled:false};}
+  finally{repairing=false;}
+ });
+ handle('plugin:install',value=>zotero.install(value));handle('plugin:launch',id=>zotero.launch(id));
+ handle('plugin:show',async()=>{await fs.access(zotero.file);shell.showItemInFolder(zotero.file);});
+ let exporting=false;
+ handle('environment:export',async()=>{
+  if(exporting)throw Error('诊断包正在导出，请稍候');exporting=true;
+  try{const result=await dialog.showSaveDialog(win,{title:'导出脱敏诊断包',defaultPath:path.join(app.getPath('downloads'),'IKUN-diagnostics-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip'),filters:[{name:'诊断压缩包',extensions:['zip']}]});
+   if(result.canceled||!result.filePath)return {canceled:true};
+   const file=result.filePath.toLowerCase().endsWith('.zip')?result.filePath:result.filePath+'.zip';
+   const output=await diagnostics.exportTo(file,{version:app.getVersion(),electron:process.versions.electron,node:process.versions.node});shell.showItemInFolder(output.file);return {...output,canceled:false};
+  }finally{exporting=false;}
+ });
+ return {zotero,diagnostics};
+}
+module.exports={registerEnvironment};

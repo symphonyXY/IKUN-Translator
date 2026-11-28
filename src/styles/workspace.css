@@ -1,0 +1,173 @@
+/* 标题栏、侧栏、页面排布及标题。 */
+.titlebar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  -webkit-app-region: drag;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+.titlebar img {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+}
+.title-sub {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: .08em;
+  margin-left: 8px;
+}
+.shell {
+  display: flex;
+  height: calc(100vh - 40px);
+}
+aside {
+  width: 220px;
+  flex: none;
+  padding: 32px 16px 18px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-label,.eyebrow {
+  font-size: 10px;
+  letter-spacing: .11em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.sidebar-label {
+  padding: 0 12px;
+  margin-bottom: 14px;
+}
+.nav {
+  position: relative;
+}
+.nav button {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border: 0;
+  color: var(--secondary);
+  height: 44px;
+  width: 100%;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-weight: 500;
+}
+.nav button.active {
+  color: var(--text);
+  font-weight: 600;
+}
+.nav-indicator {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+  top: 2px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(33,59,81,.04);
+  transition: transform 250ms cubic-bezier(.2,.8,.2,1);
+  backdrop-filter: blur(14px);
+}
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px 12px 0;
+  border-top: 1px solid var(--line);
+}
+.sidebar-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-dot,.demo-badge span {
+  width: 7px;
+  height: 7px;
+  background: #6998b4;
+  border-radius: 50%;
+  display: inline-block;
+}
+.sidebar-bottom p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 8px 0 24px;
+}
+.side-version {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .06em;
+}
+.side-version span {
+  letter-spacing: 0;
+}
+main {
+  flex: 1;
+  overflow: auto;
+}
+.main-inner {
+  max-width: 1100px;
+  margin: auto;
+  padding: 42px 48px 56px;
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 36px;
+}
+.page-head h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 9px 0 8px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.page-head p,.focus p,.setting-row p,.install-row p,.callout p,.task p,.history-row p,.check-row p {
+  color: var(--secondary);
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.demo-badge {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--secondary);
+  font-size: 11px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  border-radius: 7px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.section-head h2,.settings-group h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+.section-head>span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.core-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}

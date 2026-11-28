@@ -1,0 +1,206 @@
+/* Reading surfaces stay stable; only the floating navigation owns a blur layer. */
+:root:not([data-material=solid]) :is(.glass,.settings-panel,.select-menu,.checks,.callout,.task,.empty,.search) {
+  backdrop-filter: none;
+  background-color: var(--panel);
+}
+:root:not([data-material=solid]) .nav-indicator {
+  backdrop-filter: none;
+  background: var(--glass);
+  box-shadow: inset 0 1px var(--glass-edge),0 3px 12px var(--glass-shade);
+}
+:root:not([data-material=solid]) .nav {
+  backdrop-filter: blur(24px) saturate(180%);
+  background: var(--glass);
+  border: 1px solid var(--glass-low-edge);
+  box-shadow: inset 0 1px var(--glass-edge),var(--shadow);
+}
+:root[data-material=solid] .nav {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.titlebar {
+  height: 48px;
+  border: 0;
+  padding: 0 8px 0 18px;
+}
+.titlebar img {
+  width: 22px;
+  height: 22px;
+}
+.title-sub {
+  color: var(--secondary);
+}
+.window-controls {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--secondary);
+  transition: background 120ms,transform 280ms var(--spring);
+}
+.window-controls svg {
+  width: 14px;
+  height: 14px;
+}
+.window-controls button:hover {
+  background: var(--soft);
+}
+.window-controls .window-close:hover {
+  background: #e34847;
+  color: white;
+}
+.window-controls button:active {
+  transform: scale(.94);
+  transition-duration: 80ms;
+}
+.shell {
+  height: calc(100vh - 48px);
+}
+aside {
+  border: 0;
+  padding: 28px 16px 18px;
+}
+.nav {
+  padding: 4px;
+  border-radius: 26px;
+  isolation: isolate;
+}
+.nav button {
+  height: 44px;
+  border-radius: 18px;
+  padding: 0 12px;
+  transition: color 140ms,transform 280ms var(--spring);
+}
+.nav button:hover {
+  color: var(--text);
+}
+.nav-indicator {
+  left: 4px;
+  right: 4px;
+  top: 6px;
+  border-radius: 18px;
+  transition: transform 320ms var(--spring);
+}
+.main-inner {
+  animation: page-arrive 280ms var(--spring-soft) both;
+}
+.page-head h1 {
+  font-size: 26px;
+}
+.focus,.panel,.callout {
+  border-radius: var(--radius-card);
+}
+.focus {
+  transform: none;
+  transition: border-color 150ms,box-shadow 200ms;
+}
+.focus:hover {
+  box-shadow: inset 0 1px var(--glass-edge),var(--shadow);
+}
+.shine {
+  inset: 0;
+  transform: none;
+  background: radial-gradient(240px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%);
+}
+.button,.icon-button,.select-trigger,.search,.port {
+  border-radius: var(--radius-control);
+}
+.button,.icon-button,.text-button,.select-trigger,.theme-switch button,.pill-open {
+  transition: transform 300ms var(--spring),background-color 120ms,border-color 120ms,filter 120ms;
+}
+.button:hover:not(:disabled),.icon-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+button:active:not(:disabled) {
+  transform: scale(.965);
+  transition-duration: 80ms;
+}
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  filter: none;
+}
+.button.primary {
+  background-image: linear-gradient(rgba(255,255,255,.15),transparent);
+}
+.switch {
+  width: 46px;
+  height: 26px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--switch-off);
+  transition: background 220ms;
+}
+.switch span {
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 2px 5px rgba(0,0,0,.2);
+  transition: transform 300ms var(--spring),width 90ms;
+}
+.switch.on span {
+  transform: translateX(20px);
+}
+.switch:active span {
+  width: 25px;
+}
+.switch.on:active span {
+  transform: translateX(17px);
+}
+main {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background: var(--scrollbar);
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+:root[data-material=solid] :is(.nav,.glass,.settings-panel,.checks,.callout,.task,.empty,.search,.select-menu) {
+  backdrop-filter: none;
+  background: var(--panel);
+}
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+:root[data-motion=off] .main-inner {
+  animation: none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .main-inner {
+    animation: none;
+  }
+}
+:root[data-theme=dark] .nav button {
+  color: var(--secondary);
+}
+:root[data-theme=dark] .nav button.active {
+  color: #fff;
+}
+:root[data-theme=dark] :is(.empty,.row-date,.check-status) {
+  color: var(--secondary);
+}

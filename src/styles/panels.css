@@ -1,0 +1,119 @@
+/* 任务列表、搜索、自检与通用面板。 */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.task-line,.history-row,.check-row,.install-row,.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.task-line {
+  padding: 18px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.grow strong,.setting-row strong,.install-row strong,.callout strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.grow p {
+  margin-top: 4px;
+}
+.icon-button {
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.log {
+  font: 12px/1.9 Consolas,monospace;
+  color: var(--secondary);
+  background: var(--soft);
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.empty {
+  padding: 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.history-heading {
+  margin-top: 36px;
+}
+.text-button {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+}
+.search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 12px;
+  height: 38px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.search input {
+  border: 0;
+  background: transparent;
+  outline: 0;
+  color: var(--text);
+  width: 100%;
+  font-size: 12px;
+}
+.history-row,.check-row {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.history-row:last-child,.check-row:last-child {
+  border: 0;
+}
+.row-date,.check-status {
+  font-size: 11px;
+  color: var(--muted);
+}
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
+  margin-bottom: 32px;
+}
+.callout>svg {
+  color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+.callout>div {
+  flex: 1;
+}
+.callout>span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.check-icon {
+  width: 32px;
+  height: 32px;
+}
+.install-row {
+  margin-top: 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}

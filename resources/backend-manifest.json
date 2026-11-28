@@ -1,0 +1,24 @@
+{
+  "preparedAt": "2026-11-27T06:34:38.374Z",
+  "upstreamCommit": "e0e282bb856a63f3d21a59bde5494ffc1009e1a5",
+  "plugin": {
+    "version": "v4.1.8",
+    "url": "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.1.8/zotero-pdf-2-zh.xpi",
+    "sha256": "c5f72846547ed4898a29d0ee5b2cebffef40ee6548a8e1a4bfec9130fab82f16"
+  },
+  "python": {
+    "asset": "cpython-3.12.16+20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.12.16%2B20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+    "sha256": "96694b50dcfde13d56e40346ddaa552a9cd650290e9b933cecf83c1d82226960"
+  },
+  "baseline": [
+    "pdf2zh_next==2.10.2",
+    "BabelDOC==0.7.1",
+    "PyMuPDF==1.28.2",
+    "flask",
+    "pypdf",
+    "toml",
+    "packaging",
+    "bitstring>=4.3.0,<5"
+  ]
+}

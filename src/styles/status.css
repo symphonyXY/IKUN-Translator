@@ -1,0 +1,93 @@
+/* 运行、等待和危险操作的语义色。 */
+/* Semantic status colors: running, waiting and destructive actions. */
+:root {
+  --status-running-fg: #157347;
+  --status-running-bg: #e7f6ee;
+  --status-running-dot: #16a34a;
+  --status-running-border: #bce5cf;
+  --status-running-hover: #d8efe2;
+  --status-waiting-fg: #9a520f;
+  --status-waiting-bg: #fef3dc;
+  --status-waiting-dot: #d97706;
+  --status-waiting-border: #f6dba4;
+  --status-waiting-hover: #fce8bf;
+  --status-danger-fg: #b91c1c;
+  --status-danger-bg: #fef2f2;
+  --status-danger-dot: #dc2626;
+  --status-danger-border: #fecaca;
+  --status-danger-hover: #fee2e2;
+}
+:root[data-theme=dark] {
+  --status-running-fg: #6ee7b7;
+  --status-running-bg: #132e24;
+  --status-running-dot: #34d399;
+  --status-running-border: #1e4d3b;
+  --status-running-hover: #193b2e;
+  --status-waiting-fg: #fcd34d;
+  --status-waiting-bg: #332510;
+  --status-waiting-dot: #f59e0b;
+  --status-waiting-border: #59401b;
+  --status-waiting-hover: #402f14;
+  --status-danger-fg: #fca5a5;
+  --status-danger-bg: #361b1d;
+  --status-danger-dot: #f87171;
+  --status-danger-border: #5c292c;
+  --status-danger-hover: #452225;
+}
+.status {
+  padding: 5px 8px;
+  border: 1px solid;
+  border-radius: 7px;
+  transition: background-color 110ms;
+}
+.status.good,.status.diag-green {
+  color: var(--status-running-fg);
+  background: var(--status-running-bg);
+  border-color: var(--status-running-border);
+}
+.status.good i,.status.diag-green i {
+  background: var(--status-running-dot);
+}
+.status.good:hover,.status.diag-green:hover {
+  background: var(--status-running-hover);
+}
+.status.waiting,.status.diag-yellow {
+  color: var(--status-waiting-fg);
+  background: var(--status-waiting-bg);
+  border-color: var(--status-waiting-border);
+}
+.status.waiting i,.status.diag-yellow i {
+  background: var(--status-waiting-dot);
+}
+.status.waiting:hover,.status.diag-yellow:hover {
+  background: var(--status-waiting-hover);
+}
+.status.diag-red {
+  color: var(--status-danger-fg);
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+}
+.status.muted {
+  background: var(--soft);
+  border-color: var(--line);
+}
+:root[data-theme][data-material] .button.danger-action {
+  color: var(--status-danger-fg);
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+}
+:root[data-theme][data-material] .button.danger-action:hover {
+  background: var(--status-danger-hover);
+  filter: none;
+}
+@media(forced-colors:active) {
+  .status,:root[data-theme][data-material] .button.danger-action {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    forced-color-adjust: auto;
+  }
+  .status i {
+    background: CanvasText;
+  }
+}

@@ -1,0 +1,56 @@
+/* 透明度与通透档位的补充规则。 */
+/* Brighter pearl backdrop while keeping the blue controls unchanged. */
+:root[data-theme=light] {
+  --bg: #fbfcfd;
+}
+:root[data-theme=light] .app {
+  background: linear-gradient(135deg,#fafcfd,#fff 52%,#f8fbfd);
+}
+:root[data-theme=light]:not([data-material=solid]) .app {
+  background: radial-gradient(ellipse at 82% 10%,rgba(222,237,246,.16),transparent 44%),linear-gradient(135deg,#fafcfd,#fff 52%,#f8fbfd);
+}
+:root[data-theme=light][data-native=true][data-material=standard] .app {
+  background: radial-gradient(ellipse at 82% 10%,rgba(222,237,246,.14),transparent 44%),linear-gradient(135deg,rgba(250,252,253,.97),rgba(255,255,255,.96),rgba(248,251,253,.96));
+}
+:root[data-theme=light][data-native=true][data-material=clear] .app {
+  background: radial-gradient(ellipse at 82% 10%,rgba(222,237,246,.12),transparent 44%),linear-gradient(135deg,rgba(250,252,253,.90),rgba(255,255,255,.87),rgba(248,251,253,.88));
+}
+@media(forced-colors:active) {
+  :root[data-theme=light] .app {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+/* Shared transparency for all light surfaces. */
+:root[data-theme=light][data-material=standard] {
+  --surface-opacity: 68%;
+}
+:root[data-theme=light][data-material=clear] {
+  --surface-opacity: 50%;
+}
+:root[data-theme=light][data-material] :is(.button:not(.primary),.select-trigger,.theme-switch-indicator,.theme-tooltip) {
+  background-color: color-mix(in srgb,var(--panel) var(--surface-opacity),transparent);
+}
+:root[data-theme=light][data-material] :is(.button:not(.primary):hover,.select-trigger:hover,.select-trigger.is-open) {
+  background-color: color-mix(in srgb,var(--panel) min(100%,calc(var(--surface-opacity) + 10%)),transparent);
+}
+@media(forced-colors:active) {
+  :root[data-theme=light][data-material] :is(.button:not(.primary),.select-trigger,.theme-switch-indicator,.theme-tooltip) {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}
+/* Show a meaningful difference between standard tint and the clear backdrop. */
+:root[data-theme=light][data-native=true][data-material=clear] .app {
+  background: radial-gradient(ellipse at 82% 10%,rgba(222,237,246,.10),transparent 44%),linear-gradient(135deg,rgba(247,250,252,.60),rgba(255,255,255,.52),rgba(243,248,251,.56));
+}
+:root[data-theme=light][data-material=clear] {
+  --surface-opacity: 45%;
+}
+@media(forced-colors:active) {
+  :root[data-theme=light][data-native=true][data-material=clear] .app {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

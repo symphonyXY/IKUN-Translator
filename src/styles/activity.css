@@ -1,0 +1,146 @@
+/* 任务进度只定义布局，配色统一使用极简石墨主题变量。 */
+:root[data-theme][data-native][data-material] .app {
+  background: linear-gradient(135deg,color-mix(in srgb,var(--bg) 94%,transparent),color-mix(in srgb,var(--panel) 96%,transparent));
+}
+:root[data-theme][data-native][data-material=clear] .app {
+  background: color-mix(in srgb,var(--bg) 86%,transparent);
+}
+:root[data-theme][data-native][data-material=solid] .app {
+  background: var(--bg);
+}
+:root[data-theme] .button.primary {
+  background: var(--accent);
+  color: var(--button-text);
+  border-color: transparent;
+}
+:root[data-theme] .button.primary:hover {
+  background: color-mix(in srgb,var(--accent) 88%,var(--text));
+}
+.activity-stats {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.activity-stats b {
+  font-size: 22px;
+  font-weight: 500;
+  margin-right: 6px;
+  color: var(--text);
+}
+.activity-stats .stream-status {
+  margin-left: auto;
+  font-size: 11px;
+}
+.live-task .task-line {
+  padding: 0;
+  gap: 12px;
+}
+.live-task .progress-number {
+  font-size: 30px;
+  min-width: 74px;
+  text-align: right;
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+.live-task .progress-track {
+  height: 6px;
+}
+.live-task .progress-fill {
+  transition: transform 650ms cubic-bezier(.2,.8,.2,1);
+}
+.live-task.active-task {
+  background: linear-gradient(120deg,var(--panel),color-mix(in srgb,var(--panel) 92%,var(--accent)));
+  border-top-color: var(--glass-edge);
+}
+.live-task .grow p {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.task-message {
+  color: var(--secondary);
+}
+.selected-record {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.section-head small {
+  font-weight: 400;
+  color: var(--secondary);
+  font-size: 11px;
+  margin-left: 8px;
+}
+.section-head .actions {
+  margin-top: 0;
+}
+.inline-status {
+  font-size: 12px;
+  color: var(--secondary);
+  padding: 12px 0;
+}
+.search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.live-task .task-hint {
+  font-size: 11px;
+}
+.settings-group .setting-row>div:first-child {
+  min-width: 0;
+}
+.settings-group .setting-row p {
+  max-width: 420px;
+}
+.settings-group .setting-row .button {
+  flex-shrink: 0;
+}
+.task-phase {
+  color: var(--accent);
+  font-size: 12px;
+  margin: 12px 0 0;
+}
+.task-phase+.task-message {
+  margin-top: 4px;
+}
+:root[data-motion=off] .live-task .progress-fill {
+  transition: none;
+}
+@media(max-width:1000px) {
+  .activity-stats {
+    gap: 16px;
+  }
+  .activity-stats .stream-status {
+    display: none;
+  }
+  .setting-row {
+    flex-wrap: wrap;
+  }
+  .task-line {
+    flex-wrap: wrap;
+  }
+  .live-task .grow {
+    flex-basis: 50%;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .live-task .progress-fill {
+    transition: none;
+  }
+}
+@media(forced-colors:active) {
+  :root[data-theme][data-native][data-material] .app,.live-task.active-task {
+    background: Canvas;
+    color: CanvasText;
+  }
+  :root[data-theme] .button.primary {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}

@@ -1,0 +1,74 @@
+/* 离线字体、基础色彩和通用元素。 */
+@font-face {
+  font-family: "IKUN Offline Sans";
+  src: url("/assets/fonts/SourceHanSansCN-Regular.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@import "tailwindcss";
+:root {
+  font-family: "Segoe UI Variable","Segoe UI","Microsoft YaHei UI","IKUN Offline Sans",sans-serif;
+  color: #172638;
+  background: #edf3f9;
+  font-size: 14px;
+  font-synthesis: none;
+  --bg: #edf3f9;
+  --text: #172638;
+  --secondary: #456078;
+  --muted: #71869a;
+  --accent: #1e5890;
+  --button-text: #fff;
+  --glass: rgba(249,252,255,.78);
+  --panel: #f8fbfe;
+  --line: rgba(55,88,116,.15);
+  --soft: rgba(71,111,147,.08);
+  --good: #216347;
+  --info: #225d8e;
+  --shadow: 0 12px 32px rgba(43,68,91,.07);
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #141d29;
+  --text: #edf5ff;
+  --secondary: #a9bed2;
+  --muted: #8297aa;
+  --accent: #8dc5ff;
+  --button-text: #102030;
+  --glass: rgba(29,43,58,.78);
+  --panel: #1d2b3a;
+  --line: rgba(184,211,236,.14);
+  --soft: rgba(193,219,242,.07);
+  --good: #d9bbde;
+  --info: #9ccbfa;
+  --shadow: 0 12px 32px rgba(0,0,0,.13);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+button,input,select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,input:focus-visible,select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.5;
+  flex: none;
+}
+.app {
+  height: 100vh;
+  background: radial-gradient(ellipse at 78% 12%,rgba(183,211,231,.22),transparent 48%),linear-gradient(145deg,var(--bg),var(--bg));
+  overflow: hidden;
+}

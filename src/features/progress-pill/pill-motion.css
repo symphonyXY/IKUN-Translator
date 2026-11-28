@@ -1,0 +1,32 @@
+/* Atomic island entrance and exit remain anchored within the transparent window. */
+.progress-pill {
+  box-shadow: inset 0 1px var(--glass-edge),inset 0 0 0 1px var(--glass-low-edge);
+  animation: pill-enter 360ms var(--spring-soft) both;
+}
+.progress-pill.leaving {
+  animation: pill-leave 300ms var(--spring-soft) both;
+}
+@keyframes pill-enter {
+  from {
+    opacity: 0;
+    transform: scale(.74,.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pill-leave {
+  to {
+    opacity: 0;
+    transform: scale(.8,.86);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .progress-pill,.progress-pill.leaving {
+    animation: none;
+  }
+  .progress-pill.leaving {
+    opacity: 0;
+  }
+}

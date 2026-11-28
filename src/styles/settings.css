@@ -1,0 +1,60 @@
+/* 设置分组、端口输入与通知。 */
+.settings-panel {
+  padding: 0 24px;
+}
+.settings-group {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.settings-group:last-child {
+  border: 0;
+}
+.settings-group h2 {
+  margin-bottom: 12px;
+}
+.settings-group h2 small {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 8px;
+}
+.setting-row {
+  min-height: 65px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.setting-row:first-of-type {
+  border-top: 0;
+}
+.setting-row p {
+  margin-top: 4px;
+}
+.setting-row select,.port {
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--bg);
+  border-radius: 7px;
+  height: 34px;
+  padding: 0 10px;
+  min-width: 120px;
+  font-size: 12px;
+}
+.port {
+  min-width: 0;
+  width: 90px;
+  text-align: right;
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 9px;
+  padding: 12px 16px;
+  font-size: 12px;
+  z-index: 10;
+}
