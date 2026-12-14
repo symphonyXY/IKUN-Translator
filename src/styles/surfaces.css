@@ -1,0 +1,308 @@
+/* Apple Liquid Glass 光学层级：导航/控件玻璃层与高可读内容卡面严格分离，杜绝玻璃叠玻璃 */
+.app {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(640px circle at 84% 8%, color-mix(in srgb, var(--ambient) 42%, transparent), transparent 64%),
+    radial-gradient(520px circle at 14% 92%, color-mix(in srgb, var(--ambient-2) 34%, transparent), transparent 60%),
+    var(--window-bg);
+}
+
+/* Win11 原生 Mica/Acrylic 协同透窗 */
+:root[data-native="true"]:not([data-material="solid"]) .app {
+  background:
+    radial-gradient(640px circle at 84% 8%, color-mix(in srgb, var(--ambient) 28%, transparent), transparent 62%),
+    color-mix(in srgb, var(--window-bg) calc(58% + var(--glass-t) * 38%), transparent);
+}
+
+/* 液态玻璃材质层（专用于侧栏、浮层、胶囊、右键菜单等控制层） */
+.wf-glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-shadow), var(--glass-specular);
+}
+
+:root[data-material="solid"] .wf-glass {
+  background: var(--surface-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 随光标流转的 1px 镜面折射亮边（由 glass-cursor.ts 写入 --mx/--my） */
+[data-glass-rim] {
+  position: relative;
+}
+
+[data-glass-rim]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--accent) 46%, var(--highlight)),
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 3;
+}
+
+:root[data-theme="dark"] [data-glass-rim]::after,
+:root[data-theme="eyecare"] [data-glass-rim]::after {
+  background: radial-gradient(
+    260px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--highlight) calc(var(--rim-boost) * 100%), var(--accent) 26%),
+    transparent 72%
+  );
+}
+
+[data-glass-rim].is-rim-active::after {
+  opacity: 1;
+}
+
+/* 纯净内容卡面（正文/数据区保持高清晰度，不叠加 backdrop-filter） */
+.panel {
+  position: relative;
+  background: color-mix(in srgb, var(--surface-solid) calc(82% + var(--glass-t) * 18%), transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--rim);
+}
+
+:root[data-material="solid"] .panel {
+  background: var(--surface-solid);
+}
+
+/* 概览页焦点大卡（≤1.6° 极克制景深微倾 + 随光标柔和表面聚光，浅深护眼三模式清晰可见） */
+.focus-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface-solid) calc(80% + var(--glass-t) * 20%), transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--rim);
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.focus-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  background: radial-gradient(
+    340px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 68%
+  );
+  z-index: 0;
+}
+
+:root[data-theme="dark"] .focus-card::before,
+:root[data-theme="eyecare"] .focus-card::before {
+  background: radial-gradient(
+    360px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--highlight) 11%, var(--accent) 10%),
+    transparent 68%
+  );
+}
+
+.focus-card.is-tilting::before,
+.focus-card.is-rim-active:hover::before {
+  opacity: 1;
+}
+
+.focus-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.focus-card.is-tilting {
+  transition: border-color 160ms ease, box-shadow 220ms ease;
+}
+
+.focus-card:hover {
+  border-color: color-mix(in srgb, var(--text-primary) 18%, transparent);
+}
+
+.focus-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+}
+
+.focus-card > p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-control);
+  display: grid;
+  place-items: center;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.icon-box svg {
+  width: 18px;
+  height: 18px;
+}
+
+.endpoint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  font-size: 12.5px;
+}
+
+.endpoint span {
+  color: var(--text-secondary);
+}
+
+.endpoint b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.zotero-contact {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-bottom: 14px;
+}
+
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface-solid) calc(84% + var(--glass-t) * 16%), transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--rim);
+}
+
+.callout > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.callout strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.callout p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* 语义状态胶囊 */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+.status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+.status.good,
+.status.diag-green {
+  background: var(--sem-green-bg);
+  color: var(--sem-green-text);
+  border-color: color-mix(in srgb, var(--sem-green) 28%, transparent);
+}
+
+.status.good i,
+.status.diag-green i {
+  background: var(--sem-green);
+}
+
+.status.diag-yellow,
+.status.warn {
+  background: var(--sem-orange-bg);
+  color: var(--sem-orange-text);
+  border-color: color-mix(in srgb, var(--sem-orange) 28%, transparent);
+}
+
+.status.diag-yellow i,
+.status.warn i {
+  background: var(--sem-orange);
+}
+
+.status.diag-red,
+.status.bad {
+  background: var(--sem-red-bg);
+  color: var(--sem-red-text);
+  border-color: color-mix(in srgb, var(--sem-red) 28%, transparent);
+}
+
+.status.diag-red i,
+.status.bad i {
+  background: var(--sem-red);
+}
+
+.status.checking {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.status.checking i {
+  background: var(--accent);
+}

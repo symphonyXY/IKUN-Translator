@@ -1,0 +1,67 @@
+[
+  {
+    "file": "BabelDOC-Assets-README.md",
+    "url": "https://raw.githubusercontent.com/funstory-ai/BabelDOC-Assets/main/README.md",
+    "sha256": "20b847a06b7d16057f214a3ab1c93f6996b5285e508ded3f60da32ff74d6a8a8"
+  },
+  {
+    "file": "LXGWWenKaiGB-OFL.txt",
+    "url": "https://raw.githubusercontent.com/funstory-ai/BabelDOC-Assets/main/fonts/LXGWWenKaiGBOFL.txt",
+    "sha256": "c94bd77679a51e99722b6824984ef17ec122a97e1c4427f86760f8400c917f95"
+  },
+  {
+    "file": "LXGWWenKaiTC-OFL.txt",
+    "url": "https://raw.githubusercontent.com/funstory-ai/BabelDOC-Assets/main/fonts/LxgwWenkaiTCOFL.txt",
+    "sha256": "acccfc285a82dffe9d2983d92ed0f5f2ce20fb0845d4c7d34f3cb85f966b3d56"
+  },
+  {
+    "file": "SourceHan-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/funstory-ai/BabelDOC-Assets/main/fonts/SourceHanTrueTypeLICENSE.txt",
+    "sha256": "dbaa78e2fdeef95b4f94cfb86bc53cb07b2abb4bb104cf361dde00724243dc35"
+  },
+  {
+    "file": "GoNoto-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/satbyy/go-noto-universal/master/UNLICENSE.txt",
+    "sha256": "93b59296492209e4b1a1e573d302eef2f85ac830644c1482f9f80a7c75b0a8ec"
+  },
+  {
+    "file": "Klee-OFL.txt",
+    "url": "https://raw.githubusercontent.com/fontworks-fonts/Klee/master/OFL.txt",
+    "sha256": "e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38"
+  },
+  {
+    "file": "Noto-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/LICENSE",
+    "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+  },
+  {
+    "file": "MaruBuri-README.md",
+    "url": "https://raw.githubusercontent.com/fonts-archive/MaruBuri/main/README.md",
+    "sha256": "78b42df05fd35a433c7cec825591fac5608491f164e679802b02be7200facdc8"
+  },
+  {
+    "file": "DocLayout-YOLO-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/opendatalab/DocLayout-YOLO/main/LICENSE",
+    "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  },
+  {
+    "file": "DocLayout-ONNX-model-card.md",
+    "url": "https://huggingface.co/wybxc/DocLayout-YOLO-DocStructBench-onnx/raw/main/README.md",
+    "sha256": "ef30e30b57e315278703ddd7baf813df88f1594e2f4c0a8b2696a326a9ce8ad8"
+  },
+  {
+    "file": "Apache-2.0.txt",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "file": "Adobe-CMap-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/adobe-type-tools/cmap-resources/master/LICENSE.md",
+    "sha256": "742665db9c8e1bc72603c6d319ca3e90b83bd6d95202f0cd4ef11068a07a9c29"
+  },
+  {
+    "file": "tiktoken-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/openai/tiktoken/main/LICENSE",
+    "sha256": "418cb499b436128d653d79941333a5437b7be2ea9213dcc2f04d15d5d2c51d86"
+  }
+]
