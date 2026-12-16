@@ -85,6 +85,13 @@ interface Window {
     cancelDiagnostics: () => Promise<{ cancelled: boolean }>;
     onDiagnosticsProgress: (cb: (progress: DiagnosticProgress) => void) => () => void;
     checkUpstream: (options?: { force?: boolean }) => Promise<UpstreamCheckResult>;
+    getAppUpdate: () => Promise<AppUpdateState>;
+    checkAppUpdate: (options?: { force?: boolean }) => Promise<AppUpdateState>;
+    downloadAppUpdate: () => Promise<AppUpdateState>;
+    cancelAppUpdate: () => Promise<{ cancelled: boolean }>;
+    installAppUpdate: () => Promise<AppUpdateInstallResult>;
+    openAppUpdateFile: () => Promise<boolean>;
+    onAppUpdateProgress: (cb: (state: AppUpdateState) => void) => () => void;
     getRecentLogs: () => Promise<string>;
     exportDiagnostics: () => Promise<{ canceled: boolean; file?: string; bytes?: number }>;
     switchFreePort: () => Promise<{ service: EngineInfo; message: string }>;

@@ -20,6 +20,9 @@ export function useEnvironment() {
   const [upstreamChecking, setUpstreamChecking] = useState(false);
   const [upstreamError, setUpstreamError] = useState('');
 
+  const [appUpdate, setAppUpdate] = useState<AppUpdateState | null>(null);
+  const [appUpdateError, setAppUpdateError] = useState('');
+
   const alive = useRef(true);
   const sequence = useRef(0);
   const refreshing = useRef<Promise<void> | null>(null);
@@ -88,6 +91,58 @@ export function useEnvironment() {
     }
   }, []);
 
+  const checkAppUpdate = useCallback(async (force = false) => {
+    setAppUpdateError('');
+    try {
+      const value = await window.desktop?.checkAppUpdate({ force });
+      if (value && alive.current) setAppUpdate(value);
+      return value ?? null;
+    } catch (err) {
+      const msg = cleanErrorMessage(err);
+      if (alive.current) setAppUpdateError(msg);
+      return null;
+    }
+  }, []);
+
+  const downloadAppUpdate = useCallback(async () => {
+    setAppUpdateError('');
+    try {
+      const value = await window.desktop?.downloadAppUpdate();
+      if (value && alive.current) setAppUpdate(value);
+      return value ?? null;
+    } catch (err) {
+      const msg = cleanErrorMessage(err);
+      if (alive.current) setAppUpdateError(msg);
+      return null;
+    }
+  }, []);
+
+  const cancelAppUpdate = useCallback(async () => {
+    try {
+      await window.desktop?.cancelAppUpdate();
+    } catch {}
+  }, []);
+
+  const installAppUpdate = useCallback(async () => {
+    setAppUpdateError('');
+    try {
+      return (await window.desktop?.installAppUpdate()) ?? null;
+    } catch (err) {
+      const msg = cleanErrorMessage(err);
+      if (alive.current) setAppUpdateError(msg);
+      return null;
+    }
+  }, []);
+
+  const openAppUpdateFile = useCallback(async () => {
+    setAppUpdateError('');
+    try {
+      await window.desktop?.openAppUpdateFile();
+    } catch (err) {
+      if (alive.current) setAppUpdateError(cleanErrorMessage(err));
+    }
+  }, []);
+
   useEffect(() => {
     alive.current = true;
     const offProgress = window.desktop?.onDiagnosticsProgress((next) => {
@@ -97,6 +152,19 @@ export function useEnvironment() {
         setReport(next.report);
       }
     });
+    const offUpdate = window.desktop?.onAppUpdateProgress((next) => {
+      if (alive.current) {
+        setAppUpdate(next);
+        if (next.error) setAppUpdateError(next.error);
+        else if (next.status !== 'error') setAppUpdateError('');
+      }
+    });
+    void window.desktop
+      ?.getAppUpdate()
+      .then((value) => {
+        if (value && alive.current) setAppUpdate(value);
+      })
+      .catch(() => {});
     void refresh();
     const timer = window.setInterval(() => {
       if (!document.hidden) void refresh();
@@ -108,6 +176,7 @@ export function useEnvironment() {
     return () => {
       alive.current = false;
       offProgress?.();
+      offUpdate?.();
       clearInterval(timer);
       window.removeEventListener('focus', onFocus);
     };
@@ -126,5 +195,12 @@ export function useEnvironment() {
     upstreamChecking,
     upstreamError,
     checkUpstream,
+    appUpdate,
+    appUpdateError,
+    checkAppUpdate,
+    downloadAppUpdate,
+    cancelAppUpdate,
+    installAppUpdate,
+    openAppUpdateFile,
   };
 }

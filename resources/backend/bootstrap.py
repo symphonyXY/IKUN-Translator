@@ -135,6 +135,8 @@ def main():
             else contextlib.nullcontext()
         )
         with bind_ctx:
+            if hasattr(execute, '_begin_engine_run'):
+                execute._begin_engine_run(task_id)
             with active_lock:
                 if stopping.is_set() or task_id in cancelled:
                     raise RuntimeError('Service is shutting down')
@@ -172,10 +174,15 @@ def main():
                         execute._record_engine_text(line)
                     execute._parse_progress(line, task_id)
                 if process.wait() != 0:
-                    try:
-                        tail = execute.engine_tail_for_error(5, task_id=task_id)
-                    except TypeError:
-                        tail = execute.engine_tail_for_error(5)
+                    if hasattr(execute, '_record_engine_exit'):
+                        execute._record_engine_exit(task_id, process.returncode)
+                    if hasattr(execute, 'recent_engine_output'):
+                        tail = execute.recent_engine_output(5, task_id=task_id)
+                    else:
+                        try:
+                            tail = execute.engine_tail_for_error(5, task_id=task_id)
+                        except TypeError:
+                            tail = execute.engine_tail_for_error(5)
                     raise RuntimeError(f'Engine exited {process.returncode}: {tail}')
                 if diagnostic.google_failure:
                     raise diagnostic.failure()
@@ -212,7 +219,10 @@ def main():
             if process and process.poll() is None:
                 # Kill this task's workers only; sibling translations keep running.
                 subprocess.run(['taskkill.exe', '/PID', str(process.pid), '/T', '/F'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-        server.task_manager.complete_task(task_id, 'cancelled', 'Cancelled by user')
+        if hasattr(server.task_manager, 'cancel_task'):
+            server.task_manager.cancel_task(task_id, message='Cancelled by user')
+        else:
+            server.task_manager.complete_task(task_id, 'cancelled', 'Cancelled by user')
         return jsonify(status='success', message='已取消')
     translator.app.view_functions['task_cancel'] = cancel_task
     @translator.app.before_request

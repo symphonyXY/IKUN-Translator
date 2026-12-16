@@ -53,7 +53,7 @@ class TaskHub extends EventEmitter {
   }
   async refresh(generation=this.generation){
     if(!this.identity||this.closed)return this.snapshot();
-    if(this.refreshing)return this.refreshing;
+    if(this.refreshing){await this.refreshing;return this.snapshot();}
     this.requestAbort??=new AbortController();
     const promise=(async()=>{
       try{
@@ -119,6 +119,7 @@ class TaskHub extends EventEmitter {
     if(typeof taskId!=='string'||!this.state.tasks.some(t=>t.taskId===taskId&&!t.finished))throw Error('任务已结束或编号无效');
     await this.sidecar.health();
     await this.json('/api/task/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({taskId})});
+    if(this.refreshing)await this.refreshing;
     return this.refresh();
   }
   close(){this.closed=true;this.disconnect();this.sidecar.removeListener('status',this.statusListener);}

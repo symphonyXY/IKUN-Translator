@@ -27,7 +27,7 @@ export function DesktopSettings({
 }: Props) {
   return (
     <>
-      <h2>Windows 伴侣</h2>
+      <h2>常规设置</h2>
       <SettingToggle
         label="开机静默自启"
         description="登录 Windows 后启动引擎，主窗口保持隐藏"

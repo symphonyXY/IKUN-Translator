@@ -1,9 +1,19 @@
-// 版本与上游更新检测卡片：手动按需检测上游仓库变更类型，精准区分文档变动与翻译核心更新。
+// 程序更新与上游仓库检测卡片：主区提供手动程序检测、应用内 SHA-256 校验下载与一键安装；上游提交比对收为可展开高级区。
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, ExternalLink, GitBranch, RefreshCw } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Download,
+  ExternalLink,
+  FolderOpen,
+  GitBranch,
+  RefreshCw,
+  Rocket,
+  Square,
+} from 'lucide-react';
 import type { Workbench } from '../../app/use-workbench';
 
-type Props = Pick<Workbench, 'environment' | 'openExternal'>;
+type Props = Pick<Workbench, 'environment' | 'openExternal' | 'flash'>;
 
 function verdictStyle(verdict: UpstreamVerdict): { cls: string; badge: string } {
   switch (verdict) {
@@ -20,124 +30,328 @@ function verdictStyle(verdict: UpstreamVerdict): { cls: string; badge: string } 
   }
 }
 
-export function UpstreamSettings({ environment, openExternal }: Props) {
-  const { upstream, upstreamChecking, upstreamError, checkUpstream, summary } = environment;
-  const [expanded, setExpanded] = useState(false);
+function updateBadge(status: AppUpdateStatus): { cls: string; text: string } | null {
+  switch (status) {
+    case 'checking':
+      return { cls: 'checking', text: '检测中' };
+    case 'up-to-date':
+      return { cls: 'good', text: '已是最新' };
+    case 'available':
+      return { cls: 'warn', text: '发现新版' };
+    case 'downloading':
+      return { cls: 'checking', text: '下载中' };
+    case 'verifying':
+      return { cls: 'checking', text: '校验中' };
+    case 'ready':
+      return { cls: 'good', text: '已就绪' };
+    case 'installing':
+      return { cls: 'checking', text: '准备安装' };
+    case 'error':
+      return { cls: 'bad', text: '异常' };
+    default:
+      return null;
+  }
+}
 
-  const badge = upstream ? verdictStyle(upstream.verdict) : null;
+function formatBytes(bytes: number): string {
+  if (!bytes || bytes <= 0) return '0 MB';
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function UpstreamSettings({ environment, openExternal, flash }: Props) {
+  const {
+    upstream,
+    upstreamChecking,
+    upstreamError,
+    checkUpstream,
+    summary,
+    appUpdate,
+    appUpdateError,
+    checkAppUpdate,
+    downloadAppUpdate,
+    cancelAppUpdate,
+    installAppUpdate,
+    openAppUpdateFile,
+  } = environment;
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [commitsExpanded, setCommitsExpanded] = useState(false);
+
+  const status = appUpdate?.status || 'idle';
+  const isChecking = status === 'checking';
+  const isDownloading = status === 'downloading';
+  const isVerifying = status === 'verifying';
+  const isInstalling = status === 'installing';
+  const isReady = status === 'ready';
+  const isPortable = Boolean(appUpdate?.portable);
+  const hasAvailableUpdate = Boolean(appUpdate?.available && appUpdate?.latestVersion);
+  const statusPill = updateBadge(status);
+
+  const upstreamBadge = upstream ? verdictStyle(upstream.verdict) : null;
   const bundledPlugin = upstream?.local.pluginVersion || summary?.zotero.bundled.version || '—';
 
+  const onInstallClick = async () => {
+    const result = await installAppUpdate();
+    if (result?.message) flash(result.message);
+  };
+
   return (
-    <section className="panel settings-group upstream-card" aria-label="版本与上游仓库更新检测">
-      <h2>版本与上游更新</h2>
+    <section className="panel settings-group upstream-card" aria-label="程序更新">
+      <h2>程序更新</h2>
       <div className="setting-row">
         <div>
-          <strong>上游仓库变更检测</strong>
+          <strong>检查并更新 IKUN Translator</strong>
           <p>
-            仅在手动点击时连接 GitHub 比对上游提交文件，区分文档修改与翻译核心更新（不自动联网）
+            仅在手动点击时连接 GitHub；下载后自动校验 SHA-256，
+            {isPortable ? '绿色版定位压缩包后替换更新' : '安装版自动停服并拉起覆盖升级'}
           </p>
         </div>
-        <button
-          type="button"
-          data-magnetic=""
-          className="button primary"
-          disabled={upstreamChecking || !window.desktop}
-          onClick={() => void checkUpstream(Boolean(upstream))}
-        >
-          <RefreshCw className={upstreamChecking ? 'spin' : ''} />
-          {upstreamChecking ? '正在检测上游…' : upstream ? '重新检测上游' : '检测上游更新'}
-        </button>
+        <div className="actions">
+          <button
+            type="button"
+            className={hasAvailableUpdate || isReady ? 'button' : 'button primary'}
+            data-magnetic=""
+            disabled={isChecking || isDownloading || isVerifying || isInstalling || !window.desktop}
+            onClick={() => void checkAppUpdate(true)}
+          >
+            <RefreshCw className={isChecking ? 'spin' : ''} />
+            {isChecking ? '正在检测…' : appUpdate?.checkedAt ? '重新检测' : '检测程序更新'}
+          </button>
+
+          {hasAvailableUpdate && !isDownloading && !isVerifying && !isReady && !isInstalling && (
+            <button
+              type="button"
+              data-magnetic=""
+              className="button primary"
+              disabled={!window.desktop}
+              onClick={() => void downloadAppUpdate()}
+            >
+              <Download />
+              立即更新 v{appUpdate?.latestVersion}
+            </button>
+          )}
+
+          {isDownloading && (
+            <button
+              type="button"
+              className="button danger"
+              onClick={() => void cancelAppUpdate()}
+            >
+              <Square />
+              取消下载
+            </button>
+          )}
+
+          {isReady && (
+            <button
+              type="button"
+              data-magnetic=""
+              className="button primary"
+              disabled={isInstalling}
+              onClick={() => void onInstallClick()}
+            >
+              {isPortable ? <FolderOpen /> : <Rocket />}
+              {isPortable ? '打开绿色包目录' : '重启并安装更新'}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="upstream-meta">
         <span>当前程序：v{__APP_VERSION__}</span>
+        <span>运行模式：{isPortable ? '便携绿色版' : '安装版'}</span>
         <span>内置插件：{bundledPlugin}</span>
-        {upstream?.local.upstreamCommit && (
-          <span>锁定上游提交：{upstream.local.upstreamCommit.slice(0, 7)}</span>
-        )}
-        {upstream?.checkedAt && (
-          <span>
-            最近检测：{new Date(upstream.checkedAt).toLocaleTimeString()}
-            {upstream.fromCache ? '（短时缓存）' : ''}
-          </span>
+        {appUpdate?.checkedAt && (
+          <span>最近检测：{new Date(appUpdate.checkedAt).toLocaleTimeString()}</span>
         )}
       </div>
 
-      {upstreamError && (
+      {appUpdateError && (
         <div className="inline-status" role="status">
-          {upstreamError}
+          {appUpdateError}
         </div>
       )}
 
-      {upstream && badge && (
+      {appUpdate && status !== 'idle' && (
         <div className="upstream-verdict" role="status" aria-live="polite">
           <div className="upstream-verdict-head">
-            <strong>{upstream.headline}</strong>
-            <span className={'status ' + badge.cls}>
-              <i />
-              {badge.badge}
-            </span>
+            <strong>
+              {hasAvailableUpdate
+                ? `可更新至 v${appUpdate.latestVersion}`
+                : status === 'up-to-date'
+                  ? '当前已是最新版本'
+                  : status === 'checking'
+                    ? '正在检查程序更新…'
+                    : status === 'error'
+                      ? '更新检测或下载未完成'
+                      : '程序更新状态'}
+            </strong>
+            {statusPill && (
+              <span className={'status ' + statusPill.cls}>
+                <i />
+                {statusPill.text}
+              </span>
+            )}
           </div>
-          <p>{upstream.summary}</p>
-          {upstream.appGuidance && <div className="upstream-guidance">{upstream.appGuidance}</div>}
+          {appUpdate.message && <p>{appUpdate.message}</p>}
+
+          {(isDownloading || isVerifying || isReady) && (
+            <div className="update-progress-wrap">
+              <div className="update-progress-track" aria-hidden="true">
+                <div
+                  className="update-progress-fill"
+                  style={{
+                    transform: `scaleX(${Math.max(0.04, Math.min(1, (appUpdate.percent || 0) / 100))})`,
+                  }}
+                />
+              </div>
+              <div className="upstream-meta">
+                <span>
+                  {appUpdate.totalBytes > 0
+                    ? `${formatBytes(appUpdate.downloadedBytes)} / ${formatBytes(appUpdate.totalBytes)}（${appUpdate.percent}%）`
+                    : `${formatBytes(appUpdate.downloadedBytes)}`}
+                </span>
+                {appUpdate.verifiedSha256 && (
+                  <span>SHA-256：{appUpdate.verifiedSha256.slice(0, 12)}…（已校验）</span>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="actions">
-            {upstream.appRelease.available && (
+            {isReady && !isPortable && (
               <button
                 type="button"
-                className="button primary"
-                onClick={() => openExternal(upstream.appRelease.url)}
+                className="button"
+                onClick={() => void openAppUpdateFile()}
               >
-                <ExternalLink />
-                前往下载新版 {upstream.appRelease.latestVersion}
+                <FolderOpen />
+                打开安装包位置
               </button>
             )}
             <button
               type="button"
               className="button"
-              onClick={() => openExternal(upstream.upstream.compareUrl)}
+              onClick={() => openExternal(appUpdate.releaseUrl)}
             >
-              <GitBranch />
-              查看上游提交对比
+              <ExternalLink />
+              前往 Release 页面
             </button>
-            {(upstream.upstream.commits.length > 0 || upstream.upstream.aheadBy > 0) && (
-              <button
-                type="button"
-                className="text-button"
-                aria-expanded={expanded}
-                onClick={() => setExpanded((v) => !v)}
-              >
-                {expanded ? <ChevronUp /> : <ChevronDown />}
-                {expanded ? '收起变更摘要' : '展开变更模块与提交摘要'}
-              </button>
-            )}
           </div>
-
-          {expanded && (
-            <div className="upstream-details">
-              <div className="upstream-meta">
-                <span>依赖基线：{upstream.upstream.categories.dependency.length}</span>
-                <span>服务端核心：{upstream.upstream.categories.server.length}</span>
-                <span>插件源码：{upstream.upstream.categories.plugin.length}</span>
-                <span>文档/测试：{upstream.upstream.categories.docs.length}</span>
-                {upstream.upstream.latestRelease?.tag && (
-                  <span>上游最新 Release：{upstream.upstream.latestRelease.tag}</span>
-                )}
-              </div>
-              {upstream.upstream.commits.length > 0 && (
-                <ul className="upstream-commit-list">
-                  {upstream.upstream.commits.map((commit) => (
-                    <li key={commit.sha + commit.message}>
-                      <code>{commit.sha}</code>
-                      <span>{commit.message}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
         </div>
       )}
+
+      <div className="upstream-advanced">
+        <button
+          type="button"
+          className="text-button"
+          aria-expanded={advancedOpen}
+          onClick={() => setAdvancedOpen((v) => !v)}
+        >
+          <GitBranch />
+          <span>上游仓库变更检测（高级）</span>
+          {advancedOpen ? <ChevronUp /> : <ChevronDown />}
+        </button>
+
+        {advancedOpen && (
+          <div className="upstream-advanced-body">
+            <div className="setting-row">
+              <div>
+                <strong>上游 zotero-pdf2zh 仓库比对</strong>
+                <p>手动比对上游提交文件，区分文档修改与翻译核心更新（不自动联网）</p>
+              </div>
+              <button
+                type="button"
+                className="button"
+                disabled={upstreamChecking || !window.desktop}
+                onClick={() => void checkUpstream(Boolean(upstream))}
+              >
+                <RefreshCw className={upstreamChecking ? 'spin' : ''} />
+                {upstreamChecking ? '正在检测上游…' : upstream ? '重新检测上游' : '检测上游更新'}
+              </button>
+            </div>
+
+            {upstream?.local.upstreamCommit && (
+              <div className="upstream-meta">
+                <span>锁定上游提交：{upstream.local.upstreamCommit.slice(0, 7)}</span>
+                {upstream.checkedAt && (
+                  <span>
+                    最近检测：{new Date(upstream.checkedAt).toLocaleTimeString()}
+                    {upstream.fromCache ? '（短时缓存）' : ''}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {upstreamError && (
+              <div className="inline-status" role="status">
+                {upstreamError}
+              </div>
+            )}
+
+            {upstream && upstreamBadge && (
+              <div className="upstream-verdict" role="status" aria-live="polite">
+                <div className="upstream-verdict-head">
+                  <strong>{upstream.headline}</strong>
+                  <span className={'status ' + upstreamBadge.cls}>
+                    <i />
+                    {upstreamBadge.badge}
+                  </span>
+                </div>
+                <p>{upstream.summary}</p>
+                {upstream.appGuidance && (
+                  <div className="upstream-guidance">{upstream.appGuidance}</div>
+                )}
+
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => openExternal(upstream.upstream.compareUrl)}
+                  >
+                    <GitBranch />
+                    查看上游提交对比
+                  </button>
+                  {(upstream.upstream.commits.length > 0 || upstream.upstream.aheadBy > 0) && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      aria-expanded={commitsExpanded}
+                      onClick={() => setCommitsExpanded((v) => !v)}
+                    >
+                      {commitsExpanded ? <ChevronUp /> : <ChevronDown />}
+                      {commitsExpanded ? '收起变更摘要' : '展开变更模块与提交摘要'}
+                    </button>
+                  )}
+                </div>
+
+                {commitsExpanded && (
+                  <div className="upstream-details">
+                    <div className="upstream-meta">
+                      <span>依赖基线：{upstream.upstream.categories.dependency.length}</span>
+                      <span>服务端核心：{upstream.upstream.categories.server.length}</span>
+                      <span>插件源码：{upstream.upstream.categories.plugin.length}</span>
+                      <span>文档/测试：{upstream.upstream.categories.docs.length}</span>
+                      {upstream.upstream.latestRelease?.tag && (
+                        <span>上游最新 Release：{upstream.upstream.latestRelease.tag}</span>
+                      )}
+                    </div>
+                    {upstream.upstream.commits.length > 0 && (
+                      <ul className="upstream-commit-list">
+                        {upstream.upstream.commits.map((commit) => (
+                          <li key={commit.sha + commit.message}>
+                            <code>{commit.sha}</code>
+                            <span>{commit.message}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

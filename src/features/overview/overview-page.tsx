@@ -171,7 +171,7 @@ export function OverviewPage({
       <div className="section-head">
         <h2>实时翻译进度</h2>
         <button type="button" className="text-button" onClick={() => setPage('tasks')}>
-          查看全部任务与历史
+          查看全部翻译任务
         </button>
       </div>
 
@@ -193,7 +193,7 @@ export function OverviewPage({
           <span>在 Zotero 中右键 PDF → PDF2zh 提交翻译，进度、状态和译文直达将在此实时显示。</span>
           <button type="button" className="button" onClick={() => setPage('check')}>
             <ShieldCheck />
-            检查 Zotero 插件与环境
+            检查环境配置与插件
           </button>
         </div>
       )}

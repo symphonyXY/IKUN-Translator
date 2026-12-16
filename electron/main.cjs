@@ -329,6 +329,7 @@ function boot() {
         shell,
         resources,
         dataDir,
+        portable,
         takePendingRecord: () => {
           const result = pendingTask;
           pendingTask = null;

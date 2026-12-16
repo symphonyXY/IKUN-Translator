@@ -31,7 +31,7 @@ ManifestDPIAware true
 
 !macro customFinishPage
  !define MUI_FINISHPAGE_TITLE "安装已完成"
- !define MUI_FINISHPAGE_TEXT "IKUN Translator 已准备就绪。$\r$\n$\r$\n从桌面或开始菜单打开应用，然后在“Zotero 与自检”中连接插件。$\r$\n$\r$\n已有设置与译文会继续保留。"
+ !define MUI_FINISHPAGE_TEXT "IKUN Translator 已准备就绪。$\r$\n$\r$\n从桌面或开始菜单打开应用，然后在“环境配置”中连接插件。$\r$\n$\r$\n已有设置与译文会继续保留。"
  !define MUI_FINISHPAGE_BUTTON "完成"
  !insertmacro MUI_PAGE_FINISH
 !macroend

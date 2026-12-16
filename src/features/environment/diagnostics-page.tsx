@@ -31,7 +31,7 @@ export function DiagnosticsPage({
   flash: (text: string) => void;
   openSettings: () => void;
 }) {
-  const { summary, report, progress, checking, error, run, cancel, refresh, upstream } =
+  const { summary, report, progress, checking, error, run, cancel, refresh, appUpdate } =
     environment;
   const [busy, setBusy] = useState(false);
   const [logs, setLogs] = useState('打开抽屉后读取脱敏日志…');
@@ -132,29 +132,28 @@ export function DiagnosticsPage({
   const progressRatio =
     checking && progress && progress.total > 0 ? progress.completed / progress.total : 0;
 
-  const upstreamBadgeText = upstream
-    ? upstream.needsAppUpdate
-      ? '上游有功能更新'
-      : '上游无需更新'
-    : '检测上游更新';
+  const updateShortcutText =
+    appUpdate?.available && appUpdate.latestVersion
+      ? `有新版 v${appUpdate.latestVersion}`
+      : '程序更新';
 
   return (
     <>
       <div className="page-head">
         <div>
-          <div className="eyebrow">WORKSPACE / DIAGNOSTICS</div>
-          <h1>Zotero 与自检</h1>
-          <p>实时分步体检、Zotero 离线插件安装与脱敏诊断</p>
+          <div className="eyebrow">WORKSPACE / ENVIRONMENT</div>
+          <h1>环境配置</h1>
+          <p>实时环境自检、Zotero 插件安装与脱敏诊断</p>
         </div>
         <div className="actions">
           <button
             type="button"
             className="upstream-shortcut"
-            title="前往设置查看或检测上游仓库变更"
+            title="前往设置检测或更新程序版本"
             onClick={openSettings}
           >
             <GitBranch />
-            <span>{upstreamBadgeText}</span>
+            <span>{updateShortcutText}</span>
           </button>
           <button
             ref={logTriggerRef}
@@ -227,7 +226,7 @@ export function DiagnosticsPage({
       )}
 
       <div className="section-head">
-        <h2>检查清单</h2>
+        <h2>环境自检</h2>
         <button type="button" className="text-button" disabled={busy} onClick={copy}>
           <Copy />
           复制服务地址 · {engine.port}
@@ -297,7 +296,7 @@ export function DiagnosticsPage({
       </div>
 
       <div id="zotero-installer" className="section-head environment-section">
-        <h2>Zotero 与离线插件</h2>
+        <h2>Zotero 插件安装</h2>
         <span>每 15 秒只读更新</span>
       </div>
       <ZoteroPanel state={summary?.zotero} refresh={refresh} afterInstall={run} flash={flash} />

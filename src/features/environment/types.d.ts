@@ -108,3 +108,39 @@ type UpstreamCheckResult = {
   };
   fromCache: boolean;
 };
+type AppUpdateStatus =
+  | 'idle'
+  | 'checking'
+  | 'up-to-date'
+  | 'available'
+  | 'downloading'
+  | 'verifying'
+  | 'ready'
+  | 'installing'
+  | 'error';
+type AppUpdateState = {
+  status: AppUpdateStatus;
+  currentVersion: string;
+  portable: boolean;
+  checkedAt: string | null;
+  available: boolean;
+  latestVersion: string | null;
+  latestTag: string | null;
+  releaseUrl: string;
+  assetName: string | null;
+  assetUrl: string | null;
+  checksumUrl: string | null;
+  downloadedBytes: number;
+  totalBytes: number;
+  percent: number;
+  downloadedPath: string | null;
+  verifiedSha256: string | null;
+  message: string;
+  error: string;
+};
+type AppUpdateInstallResult = {
+  launched: boolean;
+  portable: boolean;
+  path: string;
+  message: string;
+};

@@ -44,10 +44,10 @@ try{
    assert.equal(accent,theme==='light'?'#1d1d1f':'#e5e5ea','钛金石墨配色被其他样式覆盖');
    const dpr=await client.renderer('window.devicePixelRatio');assert.ok(Math.abs(dpr-scale)<0.02);
    assert.equal(await client.renderer('document.fonts.load(\'14px "IKUN Offline Sans"\').then(v=>v.length>0)'),true);
-   for(const page of ['概览','设置','Zotero 与自检']){
-    await client.renderer(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(page)})?.click()`);await until(()=>client.renderer(`document.querySelector('h1')?.textContent.trim()===${JSON.stringify(page)}`),'目标页面 '+page);await client.evaluate(`${client.main}.show(); ${client.main}.focus(); true`);await client.renderer('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+   for(const page of ['概览','设置','环境配置']){
+    await client.renderer(`Array.from(document.querySelectorAll('.nav button')).find(b=>b.textContent.trim()===${JSON.stringify(page)})?.click()`);await until(()=>client.renderer(`document.querySelector('h1')?.textContent.trim()===${JSON.stringify(page)}`),'目标页面 '+page);await client.evaluate(`${client.main}.show(); ${client.main}.focus(); true`);await client.renderer('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     assert.ok(await client.renderer('document.documentElement.scrollWidth<=innerWidth+1 && document.querySelector("main").scrollWidth<=document.querySelector("main").clientWidth+1'),page+'横向裁切');
-    if(page==='Zotero 与自检'){
+    if(page==='环境配置'){
      await client.renderer("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='一键全面体检')?.click()");
      const diag=await client.renderer('window.desktop.runDiagnostics()');runResult.diagnostics=diag.checks;
      for(const id of ['python','assets','health','port','data'])assert.equal(diag.checks.find(x=>x.id===id).status,'green',JSON.stringify(diag.checks));await until(()=>client.renderer("document.querySelector('.diagnostic-checks')?.getAttribute('aria-busy')==='false'"),'自检结果已绘制');

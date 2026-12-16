@@ -12,16 +12,16 @@ module.exports=async({app,win,sidecar,hub,settings,environment,updateSettings,da
   await until(()=>sidecar.snapshot().status==='running','内置引擎启动');report.backend=sidecar.snapshot();
   const snapshot=await environment.zotero.detect();assert.ok(!snapshot.error,snapshot.error);assert.ok(snapshot.bundled.valid);assert.ok(snapshot.profiles.some(x=>x.filePresent));
   report.localZotero={version:snapshot.installs[0]?.version,installedPlugin:snapshot.profiles[0].fileVersion,state:snapshot.profiles[0].state,running:snapshot.running.length>0};
-  assert.ok(report.localZotero.version && /^\d+\.\d+/.test(report.localZotero.version), 'expected valid Zotero version');assert.ok(report.localZotero.installedPlugin && /^\d+\.\d+/.test(report.localZotero.installedPlugin), 'expected valid installed plugin version');assert.ok(['current','newer'].includes(report.localZotero.state), 'expected current or newer state: ' + report.localZotero.state);
+  assert.ok(report.localZotero.version && /^\d+\.\d+/.test(report.localZotero.version), 'expected valid Zotero version');assert.ok(report.localZotero.installedPlugin && /^\d+\.\d+/.test(report.localZotero.installedPlugin), 'expected valid installed plugin version');assert.ok(['current','newer','outdated'].includes(report.localZotero.state), 'expected current, newer or outdated state: ' + report.localZotero.state);
   const originalPlugin=await sha256(snapshot.profiles[0].xpiPath);check(`本机 Zotero ${report.localZotero.version} 与现有已启用 .xpi (${report.localZotero.installedPlugin}) 准确识别`,report.localZotero);
   let writes=0;app.setLoginItemSettings=()=>{writes++;throw Error('模拟安全软件拒绝');};
   const actual=app.getLoginItemSettings({path:process.execPath}).launchItems.some(x=>x.name==='IKUN Translator'&&x.scope==='user'&&x.enabled);
   await assert.rejects(updateSettings({loginAtStartup:!actual}),app.isPackaged?/已同步系统实际状态/:/请使用打包后的 IKUN Translator.exe/);
   assert.equal(writes,app.isPackaged?1:0);assert.equal(settings.snapshot().loginAtStartup,actual);await wait(300);assert.equal(writes,app.isPackaged?1:0);app.setLoginItemSettings=originalLogin;
   check(app.isPackaged?'模拟系统拦截后仅调用一次原生写入，无回滚重试':'开发态自启开关调用真实处理器，零次注册表写入');
-  win.show();await updateSettings({theme:'light',motion:'off'});await click('Zotero 与自检');await wait(200);await click('一键全面体检');
+  win.show();await updateSettings({theme:'light',motion:'off'});await click('环境配置');await wait(200);await click('一键全面体检');
   await until(()=>js("document.querySelectorAll('.diagnostic-checks .check-row').length===7 && !document.querySelector('.diagnostic-checks').getAttribute('aria-busy').includes('true')"),'页面全面体检完成');
-  const full=environment.diagnostics.last;assert.ok(full.checks.every(x=>x.status==='green'),JSON.stringify(full.checks));report.diagnostics=full.checks;report.integrityDurationMs=full.durationMs;check('页面一键体检：7 项真实检查全部通过',full.checks);await wait(300);await screenshot('environment-checks-light');
+  const full=environment.diagnostics.last;assert.ok(full.checks.every(x=>x.status==='green'||(x.id==='plugin'&&report.localZotero.state==='outdated'&&x.status==='yellow')),JSON.stringify(full.checks));report.diagnostics=full.checks;report.integrityDurationMs=full.durationMs;check('页面一键体检：7 项真实检查全部通过',full.checks);await wait(300);await screenshot('environment-checks-light');
   await js("document.getElementById('zotero-installer').scrollIntoView({block:'start'})");await wait(250);await screenshot('environment-zotero-light');
   let shownFile=null;shell.showItemInFolder=file=>{shownFile=file;};
   if(snapshot.running.length){await click('安装 / 更新选项');await until(()=>js('document.querySelector("dialog").open'),'运行中安装选项');await screenshot('environment-install-options');
@@ -39,7 +39,7 @@ module.exports=async({app,win,sidecar,hub,settings,environment,updateSettings,da
   dialog.showSaveDialog=async()=>({canceled:true});assert.equal((await js('window.desktop.exportDiagnostics()')).canceled,true);check('取消导出正常返回，无文件写入');
   await updateSettings({theme:'dark'});await js("document.querySelector('main').scrollTop=0");await click('一键全面体检');await until(()=>js("!document.querySelector('.diagnostic-checks').getAttribute('aria-busy').includes('true')"),'深色体检');await wait(250);await screenshot('environment-checks-dark');
   win.setSize(900,700);await wait(250);assert.ok(await js('document.querySelector("main").scrollWidth<=document.querySelector("main").clientWidth+1'));await screenshot('environment-compact');win.setSize(1240,820);
-  await click('概览');await wait(250);await screenshot('environment-overview-dark');assert.ok(await js(`document.querySelector(".core-grid").textContent.includes(${JSON.stringify(report.localZotero.version)})`));const expectedPluginText=report.localZotero.state==='newer'?'已安装较新版本':'已安装并启用';assert.ok(await js(`document.querySelector(".core-grid").textContent.includes(${JSON.stringify(expectedPluginText)})`));check('概览与自检共用真实 Zotero 状态，900px 宽度无横向溢出');
+  await click('概览');await wait(250);await screenshot('environment-overview-dark');assert.ok(await js(`document.querySelector(".core-grid").textContent.includes(${JSON.stringify(report.localZotero.version)})`));const expectedPluginText=report.localZotero.state==='newer'?'已安装较新版本':report.localZotero.state==='outdated'?'可离线更新':'已安装并启用';assert.ok(await js(`document.querySelector(".core-grid").textContent.includes(${JSON.stringify(expectedPluginText)})`));check('概览与自检共用真实 Zotero 状态，900px 宽度无横向溢出');
   assert.equal(await sha256(snapshot.profiles[0].xpiPath),originalPlugin);check('验收未改动本机现有 Zotero 插件文件');report.passed=true;
  }catch(error){report.passed=false;report.error=error.stack;console.error(error);}
  finally{

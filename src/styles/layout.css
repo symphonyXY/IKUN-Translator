@@ -237,13 +237,56 @@ aside.sidebar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   font-size: 11.5px;
   color: var(--text-tertiary);
 }
 
-.side-version span {
+.side-version > span {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+}
+
+.side-update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.side-update-btn svg {
+  width: 11.5px;
+  height: 11.5px;
+  flex: none;
+}
+
+.side-update-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.side-update-btn.has-update {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  font-weight: 600;
+}
+
+.side-update-btn.has-update:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.side-update-btn:disabled {
+  opacity: 0.6;
 }
 
 /* 主滚动画布 + 顶部滚动柔化边缘 */

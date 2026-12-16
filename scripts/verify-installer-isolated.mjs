@@ -29,6 +29,7 @@ try {
  const include = path.join(qa, 'qa-installer.nsh');
  await fs.writeFile(include, `!include "${path.join(root, 'build/installer.nsh')}"\n!macroundef customUnInstall\n!macro customUnInstall\n!macroend\n`);
  const config = require('../electron-builder.cjs');
+ assert.equal(config.nsis.uninstallDisplayName, 'IKUN Translator', 'Official NSIS uninstallDisplayName must omit version suffix');
  // 更新器缓存目录由 package name 派生，也必须隔离，避免覆盖正式缓存 installer.exe。
  config.extraMetadata = { name: qaPackageName };
  config.appId = 'IKUN.Translator.InstallQA.' + randomUUID();
@@ -55,7 +56,10 @@ try {
    assert.ok(shortcut.icon.endsWith(',0'));
    assert.equal((await fs.realpath(shortcut.icon.slice(0, -2))).toLowerCase(), (await fs.realpath(path.join(destination, 'resources/icons/app.ico'))).toLowerCase());
   }
-  report.checks.push(stage + ': executable, ASAR, physical icon, shortcuts and no portable marker');
+  const qaReg = JSON.parse(powershell(`Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq '${shortcutName}' | Select-Object -First 1 DisplayName,DisplayVersion | ConvertTo-Json -Compress`));
+  assert.equal(qaReg.DisplayName, shortcutName);
+  assert.equal(qaReg.DisplayVersion, version);
+  report.checks.push(stage + ': executable, ASAR, physical icon, shortcuts, clean DisplayName without version suffix and no portable marker');
   console.log(`PASS isolated ${stage}: ${report.timings[stage].toFixed(2)}s`);
  }
  const installed = await walk(destination);

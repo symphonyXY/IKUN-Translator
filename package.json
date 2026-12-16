@@ -1,6 +1,6 @@
 {
   "name": "ikun-translator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Windows desktop companion for Zotero PDF translation with bundled offline dependencies",
   "author": {

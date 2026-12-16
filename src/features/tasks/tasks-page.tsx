@@ -44,7 +44,7 @@ export function TasksPage({
       <div className="page-head">
         <div>
           <div className="eyebrow">WORKSPACE / ACTIVITY</div>
-          <h1>任务与历史</h1>
+          <h1>翻译任务</h1>
           <p>实时进度追踪与历史记录 · 保留最近 200 条</p>
         </div>
         <button type="button" className="button" onClick={() => window.desktop?.openLogs()}>

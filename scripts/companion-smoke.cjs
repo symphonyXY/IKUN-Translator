@@ -44,7 +44,7 @@ module.exports=async context=>{
   let nativeShown=false,nativeFailed=null;notification.on('show',()=>{nativeShown=true;});notification.on('failed',(_event,error)=>{nativeFailed=error;});
   await until(()=>nativeShown||nativeFailed,'native notification show',10000);assert.equal(nativeFailed,null);check('native Windows Toast emitted show');
   win.hide();notification.emit('click');await until(()=>win.isVisible(),'notification restore');await wait(200);
-  assert.ok(await win.webContents.executeJavaScript("document.querySelector('h1').textContent==='任务与历史'"));check('notification click handler restores main and selects history page');notification.close();
+  assert.ok(await win.webContents.executeJavaScript("document.querySelector('h1').textContent==='翻译任务'"));check('notification click handler restores main and selects history page');notification.close();
   settings.update({pillPosition:{x:-90000,y:-90000}});pill.startPreview(()=>{});await until(()=>pill.ready,'offscreen restore');const [x,y]=pill.window.getPosition();assert.ok(x>-90000&&y>-90000);pill.disposeWindow();check('offscreen saved position recovers to work area');
   fs.mkdirSync(path.join(dataDir,'tmp'),{recursive:true});fs.writeFileSync(path.join(dataDir,'tmp','companion-cache-probe'),'temporary');
   const cleaned=await clearCache();assert.ok(cleaned.files>=1);assert.ok(!fs.existsSync(path.join(dataDir,'tmp','companion-cache-probe')));await until(()=>sidecar.snapshot().status==='running'&&hub.state.connection==='connected','cache engine restart');check('cache clear restarts service and reconnects SSE');

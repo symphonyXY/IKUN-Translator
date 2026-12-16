@@ -66,11 +66,11 @@ export function ZoteroOverview({
       <div className="actions">
         <button className="button" onClick={showPlugin}>
           <FolderOpen />
-          查看离线插件
+          定位插件文件
         </button>
         <button className="button" onClick={open}>
           <ClipboardCheck />
-          安装与自检
+          环境配置
         </button>
       </div>
     </>

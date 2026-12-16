@@ -5,6 +5,7 @@ const { ZoteroManager } = require('./zotero.cjs');
 const { Diagnostics } = require('./diagnostics.cjs');
 const { repairResources } = require('./repair.cjs');
 const { UpstreamChecker } = require('./upstream.cjs');
+const { AppUpdater } = require('./app-updater.cjs');
 
 function registerEnvironment({
   handle,
@@ -16,12 +17,25 @@ function registerEnvironment({
   clipboard,
   resources,
   dataDir,
+  portable,
   sidecar,
   settings,
   hub,
 }) {
   const zotero = new ZoteroManager({ resources, dataDir });
   const upstream = new UpstreamChecker({ resources, appVersion: app.getVersion() });
+  const updater = new AppUpdater({
+    appVersion: app.getVersion(),
+    portable: Boolean(portable),
+    downloadsDir: path.join(app.getPath('downloads'), 'IKUN Translator Updates'),
+    sidecar,
+    hub,
+    shell,
+    quitApp: () => app.quit(),
+    onProgress: (payload) => {
+      if (typeof send === 'function') send('app:update-progress', payload);
+    },
+  });
   const diagnostics = new Diagnostics({
     resources,
     dataDir,
@@ -40,6 +54,12 @@ function registerEnvironment({
   handle('environment:check-upstream', (options) =>
     upstream.check({ force: Boolean(options?.force) }),
   );
+  handle('app:update-state', () => updater.getState());
+  handle('app:check-update', (options) => updater.check({ force: Boolean(options?.force) }));
+  handle('app:download-update', () => updater.download());
+  handle('app:cancel-update', () => updater.cancelDownload());
+  handle('app:install-update', () => updater.install());
+  handle('app:open-update-file', () => updater.openDownloadedFile());
   handle('environment:logs', () => diagnostics.logs());
   handle('environment:port', () => diagnostics.switchPort());
   handle('environment:copy', async () => {
@@ -110,7 +130,7 @@ function registerEnvironment({
     }
   });
 
-  return { zotero, diagnostics, upstream };
+  return { zotero, diagnostics, upstream, updater };
 }
 
 module.exports = { registerEnvironment };

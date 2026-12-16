@@ -39,7 +39,9 @@ const COUPLED_SYMBOLS = [
       'prepare_table_runtime_command',
       '_record_engine_text',
       '_parse_progress',
-      'engine_tail_for_error',
+      'recent_engine_output',
+      '_begin_engine_run',
+      '_record_engine_exit',
     ],
   },
   {

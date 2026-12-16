@@ -151,22 +151,65 @@ const babelSpec = packages.find(p => /^BabelDOC==/i.test(p));
 const nextSpec = packages.find(p => /^pdf2zh_next==/i.test(p));
 const twoStepBabelOverride = babelSpec === 'BabelDOC==0.8.2' && nextSpec === 'pdf2zh_next==2.10.2';
 const constraints = path.join(resources, 'requirements-lock.txt');
-const lockArgs = await exists(constraints) && !process.argv.includes('--refresh-deps') ? ['--constraint', constraints] : [];
-let installed = false;
-for (const index of ['https://pypi.org/simple', 'https://mirrors.aliyun.com/pypi/simple/', 'https://pypi.tuna.tsinghua.edu.cn/simple']) {
-  try {
-    if (twoStepBabelOverride) {
-      // 上游 4.3.0 适配说明：pdf2zh_next 2.10.2 元数据仍声明 BabelDOC<0.8.0，
-      // 仅针对此已验证组合按两步安装：先安装其余完整依赖，再升级 BabelDOC==0.8.2。
-      const firstPass = packages.filter(p => !/^BabelDOC==/i.test(p));
-      await run(python, ['-I', '-m', 'pip', 'install', '--no-compile', '--timeout', '30', '--retries', '2', '--index-url', index, ...lockArgs, ...firstPass], { env });
-      await run(python, ['-I', '-m', 'pip', 'install', '--no-compile', '--timeout', '30', '--retries', '2', '--index-url', index, babelSpec], { env });
-    } else {
-      await run(python, ['-I', '-m', 'pip', 'install', '--no-compile', '--timeout', '30', '--retries', '2', '--index-url', index, ...lockArgs, ...packages], { env });
-    }
-    installed = true; break;
-  } catch (error) { console.warn(`Index failed: ${index}: ${error.message}`); }
+const refreshDeps = process.argv.includes('--refresh-deps');
+const lockArgs = (await exists(constraints)) && !refreshDeps ? ['--constraint', constraints] : [];
+let firstPassLockArgs = lockArgs;
+const filteredConstraints = path.join(build, 'constraints-first-pass.txt');
+if (twoStepBabelOverride && lockArgs.length) {
+  const lines = (await readFile(constraints, 'utf8'))
+    .split(/\r?\n/)
+    .filter((line) => line.trim() && !/^babeldoc==/i.test(line.trim()));
+  await writeFile(filteredConstraints, lines.join('\n') + '\n');
+  firstPassLockArgs = ['--constraint', filteredConstraints];
 }
+let alreadySatisfied = false;
+if (!refreshDeps) {
+  try {
+    await run(
+      python,
+      [
+        '-I',
+        '-c',
+        `import json, sys
+from importlib.metadata import version, PackageNotFoundError
+from packaging.requirements import Requirement
+from packaging.version import Version
+for spec in json.loads(sys.argv[1]):
+    req = Requirement(spec)
+    try:
+        installed = Version(version(req.name))
+    except PackageNotFoundError:
+        sys.exit(1)
+    if req.specifier and installed not in req.specifier:
+        sys.exit(1)
+print('All baseline Python packages already satisfied; skipping pip reinstall.')`,
+        JSON.stringify(packages),
+      ],
+      { env },
+    );
+    alreadySatisfied = true;
+  } catch {
+    alreadySatisfied = false;
+  }
+}
+let installed = alreadySatisfied;
+if (!installed) {
+  for (const index of ['https://pypi.org/simple', 'https://mirrors.aliyun.com/pypi/simple/', 'https://pypi.tuna.tsinghua.edu.cn/simple']) {
+    try {
+      if (twoStepBabelOverride) {
+        // 上游 4.3.0+ 适配说明：pdf2zh_next 2.10.2 元数据仍声明 BabelDOC<0.8.0，
+        // 仅针对此已验证组合按两步安装：先安装其余完整依赖，再升级 BabelDOC==0.8.2。
+        const firstPass = packages.filter(p => !/^BabelDOC==/i.test(p));
+        await run(python, ['-I', '-m', 'pip', 'install', '--no-compile', '--timeout', '30', '--retries', '2', '--index-url', index, ...firstPassLockArgs, ...firstPass], { env });
+        await run(python, ['-I', '-m', 'pip', 'install', '--no-compile', '--timeout', '30', '--retries', '2', '--index-url', index, babelSpec], { env });
+      } else {
+        await run(python, ['-I', '-m', 'pip', 'install', '--no-compile', '--timeout', '30', '--retries', '2', '--index-url', index, ...lockArgs, ...packages], { env });
+      }
+      installed = true; break;
+    } catch (error) { console.warn(`Index failed: ${index}: ${error.message}`); }
+  }
+}
+await rm(filteredConstraints, { force: true });
 if (!installed) throw new Error('All package indexes failed');
 // 依赖完整性检查：仅豁免上游已明确文档化的 pdf2zh_next 2.10.2 / BabelDOC 0.8.2 声明冲突，其余冲突仍严格报错。
 await run(
