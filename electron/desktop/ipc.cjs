@@ -22,7 +22,6 @@ function registerDesktopIpc({
   shell,
   resources,
   dataDir,
-  portable,
 }) {
   const trusted = (e) =>
     win &&
@@ -82,7 +81,6 @@ function registerDesktopIpc({
     clipboard,
     resources,
     dataDir,
-    portable,
     sidecar,
     settings,
     hub,

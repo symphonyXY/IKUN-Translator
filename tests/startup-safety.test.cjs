@@ -54,7 +54,6 @@ function handlers({
     APP_ID: 'IKUN.Translator',
     TOAST_CLSID: 'test',
     qa: false,
-    portable: false,
     path,
     __dirname: '/app/electron',
     fs: {

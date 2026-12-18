@@ -1,8 +1,8 @@
-// 成品构建与清单输出；准备阶段不触碰已经交付的 EXE 和 ZIP。
+// 成品构建与清单输出；仅构建 Windows x64 离线安装版 EXE 与 SHA-256 清单。
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { root, run, hash } from '../release-utils.mjs';
+import { root, hash } from '../release-utils.mjs';
 const require = createRequire(import.meta.url);
 
 export async function buildArtifacts(pkg, app, prepared, sourceZip) {
@@ -15,26 +15,14 @@ export async function buildArtifacts(pkg, app, prepared, sourceZip) {
   config.extraFiles = [...config.extraFiles, { from: sourceZip, to: 'CORRESPONDING-SOURCE.zip' }];
   await build({ targets: Platform.WINDOWS.createTarget(['nsis'], Arch.x64), config });
   const release = path.join(root, 'release');
-  const portable = path.join(release, `IKUN-Translator-Portable-${pkg.version}-x64.zip`);
-  await run(path.join(root, 'resources/python-runtime/python.exe'), [
-    '-I',
-    '-B',
-    '-c',
-    'import pathlib,zipfile,sys; r=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED,compresslevel=6); [z.write(p,p.relative_to(r)) for p in r.rglob("*") if p.is_file()]; z.writestr("portable.flag","IKUN portable mode: user data is stored in adjacent data/ directory.\\n"); z.close()',
-    path.join(release, 'win-unpacked'),
-    portable,
-  ]);
-  const artifacts = [];
-  for (const file of [
-    path.join(release, `IKUN-Translator-Setup-${pkg.version}-x64.exe`),
-    portable,
-  ]) {
-    artifacts.push({
-      file: path.basename(file),
-      bytes: (await fs.stat(file)).size,
-      sha256: await hash(file),
-    });
-  }
+  const setup = path.join(release, `IKUN-Translator-Setup-${pkg.version}-x64.exe`);
+  const artifacts = [
+    {
+      file: path.basename(setup),
+      bytes: (await fs.stat(setup)).size,
+      sha256: await hash(setup),
+    },
+  ];
   await fs.writeFile(
     path.join(release, 'SHA256SUMS.txt'),
     artifacts.map((a) => `${a.sha256}  ${a.file}`).join('\n') + '\n',

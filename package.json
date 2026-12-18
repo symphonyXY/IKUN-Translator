@@ -1,6 +1,6 @@
 {
   "name": "ikun-translator",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Windows desktop companion for Zotero PDF translation with bundled offline dependencies",
   "author": {
@@ -25,7 +25,6 @@
     "verify:desktop": "node scripts/verify-desktop.mjs",
     "verify:appearance": "node scripts/verify-appearance.mjs",
     "prepare:integrity": "node scripts/prepare-integrity.mjs",
-    "package:portable": "npm run package:release",
     "test": "node --test tests/*.test.cjs",
     "package:release": "npm run build && node scripts/package-release.mjs",
     "release:publish": "node scripts/publish-release.mjs",

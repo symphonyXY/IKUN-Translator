@@ -58,6 +58,7 @@ const DEFAULT_BASELINE = [
   'toml>=0.10,<1',
   'packaging>=24,<27',
   'bitstring>=4.3.0,<5',
+  'psutil>=6,<8',
 ];
 const argv = process.argv.slice(2);
 const refreshAll = argv.includes('--refresh-sources');

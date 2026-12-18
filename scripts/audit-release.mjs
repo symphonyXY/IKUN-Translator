@@ -31,7 +31,7 @@ for (let i = 0; i < group.icons.length; i++) {
 }
 assert.equal(await hash(path.join(app, 'resources/icons/app.ico')), digest(ico));
 report.checks.push('EXE 16/20/24/32/40/48/64/128/256 icon resources match generated ICO byte-for-byte');
-for (const file of ['README.md', 'LICENSE', 'AGENTS.md', 'docs/contributing.md', 'docs/changelog.md', 'docs/architecture.md', 'docs/third-party-notices.md', 'docs/usage.md', 'docs/development.md', 'docs/troubleshooting.md', 'docs/images/overview.png', 'assets/icons/app-512.png']) assert.equal(await hash(path.join(app, file)), await hash(path.join(root, file)));
+for (const file of ['README.md', 'LICENSE', 'AGENTS.md', 'docs/contributing.md', 'docs/changelog.md', 'docs/architecture.md', 'docs/third-party-notices.md', 'docs/usage.md', 'docs/development.md', 'docs/troubleshooting.md', 'docs/images/overview-light.png', 'docs/images/overview-dark.png', 'assets/icons/app-512.png']) assert.equal(await hash(path.join(app, file)), await hash(path.join(root, file)));
 report.checks.push('Distributed README, linked guides, images and root license match source');
 const expected = ['electron/main.cjs', 'electron/windows-branding.cjs', 'electron-builder.cjs', 'package.json', 'package-lock.json', 'README.md', 'LICENSE', 'build/installer.nsh', ...reusableScripts.map(f => 'scripts/' + f)];
 const sourceCode = `
@@ -52,7 +52,7 @@ const sourceCheck = JSON.parse(execFileSync(path.join(root, 'resources/python-ru
 report.checks.push({ correspondingSource: sourceCheck });
 const manifest = JSON.parse(await fs.readFile(path.join(root, 'release/release-manifest.json'), 'utf8'));
 for (const artifact of manifest.artifacts) assert.equal(await hash(path.join(root, 'release', artifact.file)), artifact.sha256);
-report.checks.push('Final EXE / ZIP SHA-256 match release manifest');
+report.checks.push('Final EXE SHA-256 matches release manifest');
 report.passed = true;
 const output = path.join(root, 'artifacts', version, 'installation'); await fs.mkdir(output, { recursive: true });
 await fs.writeFile(path.join(output, 'package-audit.json'), JSON.stringify(report, null, 2) + '\n');

@@ -124,9 +124,13 @@ def main():
             raise ValueError('IKUN only bundles pdf2zh_next')
         diagnostic = EngineDiagnostics(command)
         error_context.diagnostic = diagnostic
+        merged_env = {**os.environ, **(extra_env or {})}
         command = [sys.executable, '-m', 'pdf2zh_next', *command[1:]]
-        command = execute.prepare_deepseek_runtime_command(command, os.environ.copy())
-        command = execute.prepare_table_runtime_command(command)
+        command = execute.prepare_deepseek_runtime_command(command, merged_env)
+        try:
+            command = execute.prepare_table_runtime_command(command, env=merged_env)
+        except TypeError:
+            command = execute.prepare_table_runtime_command(command)
         if command[1:3] == ['-m', 'pdf2zh_next']:
             command[2] = 'pdf2zh_next.main'
         bind_ctx = (
@@ -192,6 +196,8 @@ def main():
                 process.stdout.close()
     server.execute_with_progress = piped
     translator = server.PDFTranslator(server.args)
+    if hasattr(translator, 'hymt'):
+        translator.hymt.root = (data / 'hymt-local').resolve()
     from flask import request, jsonify
     original_complete = server.task_manager.complete_task
     def complete_task(task_id, status, *args, **kwargs):
@@ -273,6 +279,8 @@ def main():
         httpd.serve_forever()
     finally:
         httpd.server_close()
+        if hasattr(translator, 'hymt') and hasattr(translator.hymt, 'close'):
+            translator.hymt.close()
         translator.wenyi.close()
     # Process exit closes our Job Object and terminates remaining descendants.
 

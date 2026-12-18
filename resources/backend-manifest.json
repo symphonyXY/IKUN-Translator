@@ -1,10 +1,10 @@
 {
-  "preparedAt": "2026-12-16T07:22:53.730Z",
-  "upstreamCommit": "8316349f1dc7f77e5a5fea865989711179d7650d",
+  "preparedAt": "2026-12-18T06:19:11.420Z",
+  "upstreamCommit": "e5d440ca4dda33cd97354d3af0038cfa3b10980e",
   "plugin": {
-    "version": "v4.3.3",
-    "url": "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.3.3/zotero-pdf-2-zh.xpi",
-    "sha256": "2d75174e4b6e9dfc0afa01b392da8b46f12e075be9f34951de5c4699c05f4b60"
+    "version": "v4.3.5",
+    "url": "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.3.5/zotero-pdf-2-zh.xpi",
+    "sha256": "00e73f18cc0cffefbf3ece9f307b701e38e88d206acff04fe46e079a3e52713c"
   },
   "python": {
     "asset": "cpython-3.12.16+20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
@@ -19,6 +19,7 @@
     "pypdf>=7.1,<8",
     "toml>=0.10,<1",
     "packaging>=24,<27",
-    "bitstring>=4.3.0,<5"
+    "bitstring>=4.3.0,<5",
+    "psutil>=6,<8"
   ]
 }

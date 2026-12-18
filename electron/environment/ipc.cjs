@@ -17,7 +17,6 @@ function registerEnvironment({
   clipboard,
   resources,
   dataDir,
-  portable,
   sidecar,
   settings,
   hub,
@@ -26,7 +25,6 @@ function registerEnvironment({
   const upstream = new UpstreamChecker({ resources, appVersion: app.getVersion() });
   const updater = new AppUpdater({
     appVersion: app.getVersion(),
-    portable: Boolean(portable),
     downloadsDir: path.join(app.getPath('downloads'), 'IKUN Translator Updates'),
     sidecar,
     hub,

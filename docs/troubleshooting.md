@@ -24,10 +24,10 @@ Google 使用网页 RPC，属于需要维护的非稳定接口。无有效译文
 
 ## 引擎资源缺失或损坏
 
-先运行全面体检。绿色版必须完整解压，不要只复制 EXE。选择同版本完整离线包修复，或重新安装完整包。依赖随包提供，无需另装全局 Python 或手动下载 DLL。
+先运行全面体检。如需修复，可选择同版本完整离线目录修复，或重新运行安装程序覆盖安装。依赖随包提供，无需另装全局 Python 或手动下载 DLL。
 
 ## 设置、译文与日志在哪里
 
-安装版运行数据位于 `%LOCALAPPDATA%\IKUN Translator\`，桌面设置位于 `%APPDATA%\IKUN Translator\settings.json`。绿色版数据位于程序旁的 `data/`。
+运行数据位于 `%LOCALAPPDATA%\IKUN Translator\`，桌面设置位于 `%APPDATA%\IKUN Translator\settings.json`。
 
 `translated/` 保存译文，`logs/backend.log` 保存后端日志。配置中可能含密钥，请勿公开整个目录。优先导出诊断包，并在发送前检查内容。

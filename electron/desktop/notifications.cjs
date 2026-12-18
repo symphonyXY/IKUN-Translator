@@ -9,7 +9,6 @@ function createNotifications({
   settings,
   branding,
   qa,
-  portable,
   showMain,
   errorNotice,
   isQuitting,
@@ -18,7 +17,7 @@ function createNotifications({
 }) {
   const notifications = new Set();
   function ensureNotificationShortcut() {
-    if (qa || !app.isPackaged || portable) return;
+    if (qa || !app.isPackaged) return;
     const relative = path.join(
       'Microsoft',
       'Windows',

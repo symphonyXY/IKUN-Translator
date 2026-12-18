@@ -33,7 +33,7 @@ if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? APP_ID 
 const qa = ['--desktop-test', '--companion-test', '--environment-test', '--appearance-test'].some(
   (flag) => process.argv.includes(flag),
 );
-const { dataDir, preferencesDir, portable } = require('./data-paths.cjs').dataPaths(
+const { dataDir, preferencesDir } = require('./data-paths.cjs').dataPaths(
   app,
   process.env,
   process.execPath,
@@ -123,7 +123,6 @@ function boot() {
     settings,
     branding,
     qa,
-    portable,
     showMain,
     errorNotice,
     isQuitting: () => quitting,
@@ -329,7 +328,6 @@ function boot() {
         shell,
         resources,
         dataDir,
-        portable,
         takePendingRecord: () => {
           const result = pendingTask;
           pendingTask = null;

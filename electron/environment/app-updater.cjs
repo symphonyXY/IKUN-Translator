@@ -1,4 +1,4 @@
-// 手动检测程序更新、流式下载并严格校验 SHA-256，支持安装版自动拉起覆盖升级与绿色版定位压缩包。
+// 手动检测程序更新、流式下载并严格校验 SHA-256，支持自动停服并拉起安装程序覆盖升级。
 const fs = require('node:fs/promises');
 const { createReadStream, createWriteStream } = require('node:fs');
 const path = require('node:path');
@@ -25,18 +25,16 @@ function normalizeVersion(tag) {
     .replace(/^v/i, '');
 }
 
-function expectedAssetName(version, portable) {
+function expectedAssetName(version) {
   const clean = normalizeVersion(version);
   if (!clean) return '';
-  return portable
-    ? `IKUN-Translator-Portable-${clean}-x64.zip`
-    : `IKUN-Translator-Setup-${clean}-x64.exe`;
+  return `IKUN-Translator-Setup-${clean}-x64.exe`;
 }
 
-function buildReleaseUrls(tag, portable, repo = APP_REPO) {
+function buildReleaseUrls(tag, repo = APP_REPO) {
   const safeTag = String(tag || '').trim();
   const version = normalizeVersion(safeTag);
-  const assetName = expectedAssetName(version, portable);
+  const assetName = expectedAssetName(version);
   const encodedTag = encodeURIComponent(safeTag);
   return {
     version,
@@ -87,7 +85,6 @@ async function sha256File(filePath) {
 class AppUpdater {
   constructor({
     appVersion = '1.0.0',
-    portable = false,
     downloadsDir = '',
     repo = APP_REPO,
     fetcher = globalThis.fetch,
@@ -99,7 +96,6 @@ class AppUpdater {
     quitApp = null,
   } = {}) {
     this.appVersion = normalizeVersion(appVersion) || '1.0.0';
-    this.portable = Boolean(portable);
     this.downloadsDir = downloadsDir;
     this.repo = repo;
     this.fetcher = fetcher;
@@ -117,7 +113,6 @@ class AppUpdater {
     this.state = {
       status: 'idle',
       currentVersion: this.appVersion,
-      portable: this.portable,
       checkedAt: null,
       available: false,
       latestVersion: null,
@@ -262,7 +257,7 @@ class AppUpdater {
     const latestVersion = latestTag ? normalizeVersion(latestTag) : null;
     const available = Boolean(latestVersion && compareVersions(latestVersion, this.appVersion) > 0);
     const urls = latestTag
-      ? buildReleaseUrls(latestTag, this.portable, this.repo)
+      ? buildReleaseUrls(latestTag, this.repo)
       : {
           version: this.appVersion,
           tag: `v${this.appVersion}`,
@@ -307,7 +302,7 @@ class AppUpdater {
       verifiedSha256: keepReady ? this.state.verifiedSha256 : null,
       message: available
         ? keepReady
-          ? `新版 v${latestVersion} 已下载并校验通过，可直接${this.portable ? '打开压缩包' : '安装更新'}。`
+          ? `新版 v${latestVersion} 已下载并校验通过，可直接安装更新。`
           : `发现新版本 v${latestVersion}（当前 v${this.appVersion}）。`
         : `当前 v${this.appVersion} 已是最新版本。`,
       error: '',
@@ -483,9 +478,7 @@ class AppUpdater {
         percent: 100,
         downloadedPath: destination,
         verifiedSha256: actualSha,
-        message: this.portable
-          ? `新版绿色包 v${latestVersion} 已下载并通过 SHA-256 校验，可打开目录替换更新。`
-          : `新版安装程序 v${latestVersion} 已下载并通过 SHA-256 校验，可立即安装升级。`,
+        message: `新版安装程序 v${latestVersion} 已下载并通过 SHA-256 校验，可立即安装升级。`,
         error: '',
       });
     } catch (error) {
@@ -546,14 +539,6 @@ class AppUpdater {
       throw Error('更新文件完整性复核失败，已删除异常文件，请重新下载。');
     }
 
-    if (this.portable) {
-      this.shell?.showItemInFolder?.(filePath);
-      const message =
-        '已在资源管理器中定位新版绿色压缩包。退出当前程序后，解压覆盖程序文件并保留原 data 文件夹即可完成升级。';
-      this._emit({ message });
-      return { launched: false, portable: true, path: filePath, message };
-    }
-
     this._emit({
       status: 'installing',
       message: '正在关闭本地引擎并启动新版安装程序…',
@@ -585,7 +570,7 @@ class AppUpdater {
         } catch {}
       }, 250);
     }
-    return { launched: true, portable: false, path: filePath, message };
+    return { launched: true, path: filePath, message };
   }
 
   async openDownloadedFile() {

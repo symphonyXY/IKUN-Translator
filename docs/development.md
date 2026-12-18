@@ -30,11 +30,11 @@ npm run dev
 | `npm run verify:environment` | Zotero 检测、七项体检与诊断导出验收 |
 | `npm run verify:desktop` | Electron 桌面集成验证 |
 | `npm run prepare:integrity` | 更新开发运行库完整性清单 |
-| `npm run package:release` | 生成 NSIS 安装版、绿色 ZIP、校验与发布清单 |
+| `npm run package:release` | 生成 NSIS 安装版、校验与发布清单 |
 | `npm run release:publish` | 上传并校验 GitHub Release，成功后清理本地已归档的旧包 |
-| `npm run verify:release` | 验收最终 ZIP、离线启动、界面、资源与退出 |
+| `npm run verify:release` | 验收打包载荷的离线启动、界面、资源与退出 |
 
-`package:portable` 兼容转到双包构建。源码桌面验收使用独立数据目录，报告与截图集中保存到 `artifacts/<版本>/source/`。
+源码桌面验收使用独立数据目录，报告与截图集中保存到 `artifacts/<版本>/source/`。
 
 ## 发布设计
 
@@ -46,7 +46,7 @@ NSIS 使用离线 ZIP 负载直接写入目标目录，避免旧 7z 路径的临
 
 旧开发版可能留下与正式版同标识的开始菜单 `Electron.lnk`。启动时仅对目标为 `node_modules/electron/dist/electron.exe` 且标识确为 `IKUN.Translator` 的旧入口，将标识改为开发版；QA 不执行此迁移。任务栏关联依据见 [Microsoft AppUserModelID](https://learn.microsoft.com/en-us/windows/win32/shell/appids)。`node scripts/verify-taskbar.mjs --all-scales` 在真实 EXE 启动、显示及托盘恢复后，逐像素核对 HWND 图标与快捷方式 ICO，而非仅检查图标句柄非空。
 
-两个包包含 README、`docs/` 中的说明及许可材料，以及 `CORRESPONDING-SOURCE.zip`。源码包包含应用、agent 导航、构建脚本、锁文件、上游插件/服务端和两套引擎 Python 源码。运行库、模型与大型产物不纳入 Git。
+安装包包含 README、`docs/` 中的说明及许可材料，以及 `CORRESPONDING-SOURCE.zip`。源码包包含应用、agent 导航、构建脚本、锁文件、上游插件/服务端和两套引擎 Python 源码。运行库、模型与大型产物不纳入 Git。
 
 ## 验收边界
 
@@ -73,8 +73,8 @@ NSIS 使用离线 ZIP 负载直接写入目标目录，避免旧 7z 路径的临
 1. 更新 `package.json` / `package-lock.json` 版本，补充 `docs/changelog.md` 和 `docs/releases/<版本>.md`。
 2. 执行 `npm test`、`npm run package:release`、`npm run verify:release`，必要时运行安装器与后端验收。
 3. 提交源码并推送 `main`；工作目录需干净，远端 `main` 必须与本地 HEAD 相同。
-4. 执行 `npm run release:publish`。脚本创建 `v<版本>` 标签与草稿，上传两种分发包和 `SHA256SUMS.txt`，核对 GitHub 返回的大小和 SHA-256 后发布为最新正式版。已发布的版本不可覆盖；失败的草稿可用相同命令重试。
+4. 执行 `npm run release:publish`。脚本创建 `v<版本>` 标签与草稿，上传安装版与 `SHA256SUMS.txt`，核对 GitHub 返回的大小和 SHA-256 后发布为最新正式版。已发布的版本不可覆盖；失败的草稿可用相同命令重试。
 
-Release 附件仅包含 `IKUN-Translator-Setup-<版本>-x64.exe`、`IKUN-Translator-Portable-<版本>-x64.zip` 和 `SHA256SUMS.txt`。GitHub 自动提供仓库源码 ZIP / tar.gz；两种分发包还内含包括相关上游的 `CORRESPONDING-SOURCE.zip` 与许可材料。`win-unpacked/`、调试报告、内部 `release-manifest.json` 和构建缓存不上传为附件。
+Release 附件仅包含 `IKUN-Translator-Setup-<版本>-x64.exe` 和 `SHA256SUMS.txt`。GitHub 自动提供仓库源码 ZIP / tar.gz；安装包还内含包括相关上游的 `CORRESPONDING-SOURCE.zip` 与许可材料。`win-unpacked/`、调试报告、内部 `release-manifest.json` 和构建缓存不上传为附件。
 
 脚本确认当前版本已发布后，只清理 `release/` 顶层中版本号更低的本项目 EXE / ZIP；每个旧包都必须在对应的公开正式 Release 中有名称、大小和 SHA-256 完全一致的附件。归档缺失或校验不符时保留旧包并报错；从不删除 GitHub 历史 Release、标签、源码或用户数据。构建和上传失败不会触发本地清理。

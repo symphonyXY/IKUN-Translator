@@ -82,7 +82,6 @@ export function UpstreamSettings({ environment, openExternal, flash }: Props) {
   const isVerifying = status === 'verifying';
   const isInstalling = status === 'installing';
   const isReady = status === 'ready';
-  const isPortable = Boolean(appUpdate?.portable);
   const hasAvailableUpdate = Boolean(appUpdate?.available && appUpdate?.latestVersion);
   const statusPill = updateBadge(status);
 
@@ -101,8 +100,7 @@ export function UpstreamSettings({ environment, openExternal, flash }: Props) {
         <div>
           <strong>检查并更新 IKUN Translator</strong>
           <p>
-            仅在手动点击时连接 GitHub；下载后自动校验 SHA-256，
-            {isPortable ? '绿色版定位压缩包后替换更新' : '安装版自动停服并拉起覆盖升级'}
+            仅在手动点击时连接 GitHub；下载后自动校验 SHA-256，校验通过后自动停服并拉起覆盖升级
           </p>
         </div>
         <div className="actions">
@@ -149,8 +147,8 @@ export function UpstreamSettings({ environment, openExternal, flash }: Props) {
               disabled={isInstalling}
               onClick={() => void onInstallClick()}
             >
-              {isPortable ? <FolderOpen /> : <Rocket />}
-              {isPortable ? '打开绿色包目录' : '重启并安装更新'}
+              <Rocket />
+              重启并安装更新
             </button>
           )}
         </div>
@@ -158,7 +156,6 @@ export function UpstreamSettings({ environment, openExternal, flash }: Props) {
 
       <div className="upstream-meta">
         <span>当前程序：v{__APP_VERSION__}</span>
-        <span>运行模式：{isPortable ? '便携绿色版' : '安装版'}</span>
         <span>内置插件：{bundledPlugin}</span>
         {appUpdate?.checkedAt && (
           <span>最近检测：{new Date(appUpdate.checkedAt).toLocaleTimeString()}</span>
@@ -218,7 +215,7 @@ export function UpstreamSettings({ environment, openExternal, flash }: Props) {
           )}
 
           <div className="actions">
-            {isReady && !isPortable && (
+            {isReady && (
               <button
                 type="button"
                 className="button"

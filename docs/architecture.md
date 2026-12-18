@@ -46,19 +46,19 @@
 | scripts/release/stage-app.mjs | 桌面副本、生产 CSP 和开发验收入口剥离 |
 | scripts/release/stage-resources.mjs | 发布资源筛选和 SHA-256 完整性清单 |
 | scripts/release/source-package.mjs | 应用及 AGPL 上游对应源码 ZIP |
-| scripts/release/artifacts.mjs | NSIS、绿色 ZIP 和校验清单 |
+| scripts/release/artifacts.mjs | NSIS 安装包和校验清单 |
 | scripts/lib/run-desktop-check.mjs | 独立数据目录中的源码桌面验收与报告收集 |
 | tests/ | 自动回归；不运行真实自启或修改日常 Zotero 配置 |
 | .backend-build/ | 依赖准备缓存、固定上游源码和自有 staging |
 | dist/ | Vite 前端生成物 |
 | artifacts/<版本>/ | 当前版本的本机验收报告；旧报告和测试数据可清理 |
-| release/ | 已交付的当前安装版、绿色版和清单 |
+| release/ | 已交付的当前安装版和清单 |
 
-npm run build 检查类型并生成 dist/；dist/ 清理后需先构建才能 npm start。npm test 执行回归。npm run package:check 实际准备发布副本和源码包，完成后清理本次 staging，不覆盖已交付产物。npm run package:release 才生成安装版与绿色版。release/win-unpacked/ 为打包时的重复展开目录，验收后可清理，需要检查展开包时重新打包。
+npm run build 检查类型并生成 dist/；dist/ 清理后需先构建才能 npm start。npm test 执行回归。npm run package:check 实际准备发布副本和源码包，完成后清理本次 staging，不覆盖已交付产物。npm run package:release 才生成安装版。release/win-unpacked/ 为打包时的重复展开目录，验收后可清理，需要检查展开包时重新打包。
 
 ## 运行数据与离线边界
 
-安装版运行数据位于 %LOCALAPPDATA%/IKUN Translator/，桌面偏好位于 %APPDATA%/IKUN Translator/settings.json。便携标记 portable.flag 存在时，数据位于程序旁的 data/。整理项目目录不迁移这些个人数据。
+运行数据位于 %LOCALAPPDATA%/IKUN Translator/，桌面偏好位于 %APPDATA%/IKUN Translator/settings.json。整理项目目录不迁移这些个人数据。
 
 本机 Python 3.12、引擎、版面识别模型和字体随完整包提供。在线翻译服务仍需要网络和用户配置；离线模型用于版面识别，不是内置翻译大语言模型。
 
@@ -68,5 +68,5 @@ Python 进程只写用户数据目录；启动、退出、取消和 Job Object �
 
 - [使用指南](usage.md)、[开发指南](development.md)、[故障排查](troubleshooting.md)。
 - [变更记录](changelog.md) 与 releases/ 中的各版本发布说明保留迭代历史。
-- release/ 仅长期保留当前版本安装版、绿色版及校验清单；artifacts/ 按当前版本保存验收证据。
+- release/ 仅长期保留当前版本安装版及校验清单；artifacts/ 按当前版本保存验收证据。
 - .backend-build/ 保留对应源码和构建时临时 staging；一次性修改脚本、旧日志和重复下载缓存不作长期存档。

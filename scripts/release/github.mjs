@@ -67,10 +67,7 @@ export async function readArtifacts(directory, version) {
     await fs.readFile(path.join(directory, 'release-manifest.json'), 'utf8'),
   );
   assert.equal(manifest.version, version);
-  const names = [
-    `IKUN-Translator-Setup-${version}-x64.exe`,
-    `IKUN-Translator-Portable-${version}-x64.zip`,
-  ];
+  const names = [`IKUN-Translator-Setup-${version}-x64.exe`];
   assert.deepEqual(
     manifest.artifacts.map((entry) => entry.file),
     names,

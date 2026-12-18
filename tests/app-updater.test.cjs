@@ -37,10 +37,10 @@ function makeByteStream(chunks, onChunk) {
 test('helper functions normalize versions, resolve asset names, parse SHA256SUMS and restrict hosts', () => {
   assert.equal(normalizeVersion('v1.2.3'), '1.2.3');
   assert.equal(normalizeVersion('1.2.3'), '1.2.3');
-  assert.equal(expectedAssetName('v1.2.0', false), 'IKUN-Translator-Setup-1.2.0-x64.exe');
-  assert.equal(expectedAssetName('1.2.0', true), 'IKUN-Translator-Portable-1.2.0-x64.zip');
+  assert.equal(expectedAssetName('v1.2.0'), 'IKUN-Translator-Setup-1.2.0-x64.exe');
+  assert.equal(expectedAssetName('1.2.0'), 'IKUN-Translator-Setup-1.2.0-x64.exe');
 
-  const urls = buildReleaseUrls('v1.2.0', false);
+  const urls = buildReleaseUrls('v1.2.0');
   assert.equal(urls.releaseUrl, 'https://github.com/symphonyXY/IKUN-Translator/releases/tag/v1.2.0');
   assert.equal(
     urls.assetUrl,
@@ -52,12 +52,10 @@ test('helper functions normalize versions, resolve asset names, parse SHA256SUMS
   );
 
   const hashA = 'a'.repeat(64);
-  const hashB = 'b'.repeat(64);
   const sums = parseSha256Sums(
-    `# comment\n${hashA}  IKUN-Translator-Setup-1.2.0-x64.exe\r\n${hashB} *IKUN-Translator-Portable-1.2.0-x64.zip\n`,
+    `# comment\n${hashA}  IKUN-Translator-Setup-1.2.0-x64.exe\r\n`,
   );
   assert.equal(sums.get('IKUN-Translator-Setup-1.2.0-x64.exe'), hashA);
-  assert.equal(sums.get('IKUN-Translator-Portable-1.2.0-x64.zip'), hashB);
 
   assert.equal(isAllowedDownloadUrl('https://github.com/symphonyXY/IKUN-Translator/releases/download/v1.2.0/a.exe'), true);
   assert.equal(isAllowedDownloadUrl('https://objects.githubusercontent.com/some/blob'), true);
@@ -78,14 +76,14 @@ test('AppUpdater check detects up-to-date and available versions via 302 redirec
     };
   };
 
-  const updater = new AppUpdater({ appVersion: '1.1.0', portable: false, fetcher });
+  const updater = new AppUpdater({ appVersion: '1.1.0', fetcher });
   const state = await updater.check({ force: true });
   assert.equal(state.status, 'available');
   assert.equal(state.available, true);
   assert.equal(state.latestVersion, '1.2.0');
   assert.equal(state.assetName, 'IKUN-Translator-Setup-1.2.0-x64.exe');
 
-  const alreadyLatest = new AppUpdater({ appVersion: '1.2.0', portable: false, fetcher });
+  const alreadyLatest = new AppUpdater({ appVersion: '1.2.0', fetcher });
   const latestState = await alreadyLatest.check({ force: true });
   assert.equal(latestState.status, 'up-to-date');
   assert.equal(latestState.available, false);
@@ -136,7 +134,6 @@ test('AppUpdater downloads, verifies SHA-256, stops sidecar and launches install
     let quitCalled = false;
     const updater = new AppUpdater({
       appVersion: '1.1.0',
-      portable: false,
       downloadsDir: tmpDir,
       fetcher,
       onProgress: (s) => progressEvents.push(s.status),
@@ -195,7 +192,7 @@ test('AppUpdater rejects SHA-256 mismatch and deletes partial file', async () =>
       };
     };
 
-    const updater = new AppUpdater({ appVersion: '1.1.0', portable: false, downloadsDir: tmpDir, fetcher });
+    const updater = new AppUpdater({ appVersion: '1.1.0', downloadsDir: tmpDir, fetcher });
     await assert.rejects(() => updater.download(), /SHA-256 校验失败/);
     const entries = await fs.readdir(tmpDir);
     assert.deepEqual(entries, []);
@@ -204,12 +201,12 @@ test('AppUpdater rejects SHA-256 mismatch and deletes partial file', async () =>
   }
 });
 
-test('AppUpdater blocks install while a translation task is active and handles portable mode via Explorer', async () => {
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ikun-updater-portable-'));
+test('AppUpdater blocks install while a translation task is active and allows opening downloaded installer', async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ikun-updater-busy-'));
   try {
-    const payload = Buffer.from('portable-zip-bytes');
+    const payload = Buffer.from('setup-installer-bytes');
     const digest = sha256Buffer(payload);
-    const assetName = 'IKUN-Translator-Portable-1.2.0-x64.zip';
+    const assetName = 'IKUN-Translator-Setup-1.2.0-x64.exe';
 
     const fetcher = async (url) => {
       if (url.endsWith('/releases/latest')) {
@@ -233,7 +230,6 @@ test('AppUpdater blocks install while a translation task is active and handles p
     const hub = { state: { tasks: [{ taskId: '1', finished: false }] } };
     const updater = new AppUpdater({
       appVersion: '1.1.0',
-      portable: true,
       downloadsDir: tmpDir,
       fetcher,
       hub,
@@ -243,11 +239,8 @@ test('AppUpdater blocks install while a translation task is active and handles p
     await updater.download();
     await assert.rejects(() => updater.install(), /正在进行的翻译任务/);
 
-    hub.state.tasks = [{ taskId: '1', finished: true }];
-    const result = await updater.install();
-    assert.equal(result.launched, false);
-    assert.equal(result.portable, true);
-    assert.equal(revealed, result.path);
+    await updater.openDownloadedFile();
+    assert.ok(revealed && revealed.endsWith(assetName));
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }

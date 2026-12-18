@@ -1,24 +1,25 @@
-// 在含中文和空格的新目录中实跑最终 ZIP；PATH 只留 Windows，网络仅允许环回。
+// 在含中文和空格的新目录中实跑打包后的安装版载荷；PATH 只留 Windows，网络仅允许环回。
 import fs from'node:fs/promises';import path from'node:path';import os from'node:os';import net from'node:net';import assert from'node:assert/strict';import{spawn,execFileSync}from'node:child_process';import{setTimeout as delay}from'node:timers/promises';
-import{root,run,hash,walk,removeOwned}from'./release-utils.mjs';import{inspect,until,consoleWindows}from'./release-inspector.mjs';
+import{root,hash,walk,removeOwned}from'./release-utils.mjs';import{inspect,until,consoleWindows}from'./release-inspector.mjs';
 const version=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8')).version;
 const output=path.join(root,'artifacts',version,'release');await fs.mkdir(output,{recursive:true});
-const qaRoot=await fs.mkdtemp(path.join(os.tmpdir(),'IKUN 发布终验 with spaces ')),appDir=path.join(qaRoot,'绿色 程序'),data=path.join(appDir,'data');
+const qaRoot=await fs.mkdtemp(path.join(os.tmpdir(),'IKUN 发布终验 with spaces ')),appDir=path.join(qaRoot,'安装 程序'),localRoot=path.join(qaRoot,'Local'),roamingRoot=path.join(qaRoot,'Roaming'),data=path.join(localRoot,'IKUN Translator'),prefs=path.join(roamingRoot,'IKUN Translator');
 const report={version,startedAt:new Date().toISOString(),qaRoot,checks:[],runs:[],limitations:['本机 Windows 11 隔离环境，并非全新 Windows 虚拟机。','100%/150% 使用 Electron force-device-scale-factor，未更改整机显示设置。']};
 const check=(name,detail)=>{report.checks.push({name,detail,passed:true});console.log('PASS',name);};
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
 function processes(){return JSON.parse(execFileSync('powershell.exe',['-NoProfile','-Command',"[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('IKUN Translator.exe','python.exe','conhost.exe') } | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath | ConvertTo-Json -Compress"],{windowsHide:true,encoding:'utf8'})||'[]');}
 let child,client;let passed=false;
 try{
- const zip=path.join(root,`release/IKUN-Translator-Portable-${version}-x64.zip`);
- await run(path.join(root,'resources/python-runtime/python.exe'),['-I','-B','-c','import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; z.extractall(sys.argv[2])',zip,appDir]);
+ const unpacked=path.join(root,'release/win-unpacked');
+ await fs.cp(unpacked,appDir,{recursive:true});
  const initial=await walk(appDir);assert.ok(!initial.some(f=>/(?:^|[\\/])(?:__pycache__|pip-cache|artifacts)(?:[\\/])/.test(path.relative(appDir,f))));
- check('最终 ZIP CRC 通过，无开发脚本/缓存散入运行目录',{files:initial.length});
+ assert.equal(await fs.access(path.join(appDir,'portable.flag')).then(()=>true,()=>false),false);
+ check('打包载荷复制完成，无开发脚本/缓存与 portable 残留',{files:initial.length});
  const before=new Map();for(const f of initial)before.set(f,await hash(f));
- await fs.mkdir(path.join(data,'preferences'),{recursive:true});const servicePort=await freePort();
- await fs.writeFile(path.join(data,'preferences/settings.json'),JSON.stringify({port:servicePort,notifications:false,closeBehavior:'exit'}));
+ await fs.mkdir(prefs,{recursive:true});await fs.mkdir(data,{recursive:true});const servicePort=await freePort();
+ await fs.writeFile(path.join(prefs,'settings.json'),JSON.stringify({port:servicePort,notifications:false,closeBehavior:'exit'}));
  const system=process.env.SystemRoot||'C:\\Windows',env={...process.env};for(const key of Object.keys(env))if(/^(path|python.*|electron_run_as_node)$/i.test(key))delete env[key];
- env.PATH=[path.join(system,'System32'),system,path.join(system,'System32/Wbem'),path.join(system,'System32/WindowsPowerShell/v1.0')].join(';');env.IKUN_BLOCK_EXTERNAL='1';env.HTTP_PROXY='http://127.0.0.1:9';env.HTTPS_PROXY='http://127.0.0.1:9';env.NO_PROXY='127.0.0.1,localhost,::1';
+ env.PATH=[path.join(system,'System32'),system,path.join(system,'System32/Wbem'),path.join(system,'System32/WindowsPowerShell/v1.0')].join(';');env.LOCALAPPDATA=localRoot;env.APPDATA=roamingRoot;env.IKUN_BLOCK_EXTERNAL='1';env.HTTP_PROXY='http://127.0.0.1:9';env.HTTPS_PROXY='http://127.0.0.1:9';env.NO_PROXY='127.0.0.1,localhost,::1';
  check('隔离 PATH 不含 Python/Node，Python 外网连接由审计钩子阻断',env.PATH);
  for(const scale of [1,1.5]){
   const inspector=await freePort(),baseline=processes(),baselineIds=new Set([baseline].flat().map(p=>p.ProcessId));
@@ -37,7 +38,7 @@ try{
   assert.equal(await client.evaluate("qaElectron.app.getPath('userData')"),data);
   const runResult={scale,engine,health,screenshots:[]};report.runs.push(runResult);
   const observed=[processes()].flat().filter(p=>!baselineIds.has(p.ProcessId));runResult.processes=observed;runResult.consoleWindows=consoleWindows(path.join(appDir,'resources/python-runtime/python.exe'),observed.filter(p=>p.Name==='conhost.exe'&&[child.pid,engine.pid].includes(p.ParentProcessId)).map(p=>p.ProcessId));assert.ok(runResult.consoleWindows.every(w=>!w.visible),'出现可见控制台窗口');
-  check(`${scale*100}% 真 EXE /health、便携 data/ 和无可见控制台窗口`,{pid:child.pid,backend:engine.pid});
+  check(`${scale*100}% 真 EXE /health、隔离用户数据目录和无可见控制台窗口`,{pid:child.pid,backend:engine.pid});
   for(const theme of ['light','dark']){
    await client.renderer(`window.desktop.updateSettings({theme:${JSON.stringify(theme)},motion:'off',notifications:false})`);await delay(350);
    const accent=await client.renderer("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()");
@@ -71,8 +72,8 @@ try{
   runResult.exit=result;check(`${scale*100}% 关闭后零本次应用/Python残留且端口释放`);await fs.writeFile(path.join(output,`launch-${scale}.log`),logs);child=null;
  }
  for(const [file,digest]of before)assert.equal(await hash(file),digest,'运行时改写程序文件：'+file);
- const added=(await walk(appDir)).filter(f=>!before.has(f));assert.ok(added.every(f=>f.startsWith(data+path.sep)),JSON.stringify(added.filter(f=>!f.startsWith(data+path.sep))));
- check('运行前后逐文件 SHA-256 一致，新增文件全部位于 data/',{immutableFiles:before.size,addedDataFiles:added.length});
+ const added=(await walk(appDir)).filter(f=>!before.has(f));assert.deepEqual(added,[]);
+ check('运行前后程序目录逐文件 SHA-256 一致且零新增文件',{immutableFiles:before.size});
  passed=true;report.passed=true;
 }catch(error){report.passed=false;report.error=error.stack;console.error(error);process.exitCode=1;}
 finally{

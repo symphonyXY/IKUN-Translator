@@ -121,7 +121,6 @@ type AppUpdateStatus =
 type AppUpdateState = {
   status: AppUpdateStatus;
   currentVersion: string;
-  portable: boolean;
   checkedAt: string | null;
   available: boolean;
   latestVersion: string | null;
@@ -140,7 +139,6 @@ type AppUpdateState = {
 };
 type AppUpdateInstallResult = {
   launched: boolean;
-  portable: boolean;
   path: string;
   message: string;
 };

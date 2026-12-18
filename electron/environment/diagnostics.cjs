@@ -152,7 +152,7 @@ class Diagnostics {
             : 'green'
           : 'red',
         dataRes.status === 'fulfilled'
-          ? `可写 · 剩余 ${(dataRes.value.freeBytes / 1024 ** 3).toFixed(1)} GB · ${path.basename(this.dataDir) === 'data' ? '便携包 data/' : '%LOCALAPPDATA%/IKUN Translator'}`
+          ? `可写 · 剩余 ${(dataRes.value.freeBytes / 1024 ** 3).toFixed(1)} GB · %LOCALAPPDATA%/IKUN Translator`
           : '数据目录无法写入或读取磁盘空间，请检查权限与磁盘空间',
         'data',
       );
