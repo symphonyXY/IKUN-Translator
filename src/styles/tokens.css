@@ -1,0 +1,157 @@
+/* WinForge Apple Liquid Glass 设计 Token（3 外观 × 4 强调色 × 无级透度解耦，WCAG ≥ 4.5:1） */
+:root {
+  --font-sans: "SF Pro Display", "SF Pro Text", "Segoe UI Variable", "Microsoft YaHei UI", "IKUN Offline Sans", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
+  /* 同心圆角与 4/8/12/16/24 间距节奏 */
+  --radius-window: 20px;
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --radius-item: 10px;
+  --radius-badge: 7px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* 无级液态玻璃默认值（50% Regular；由 glass-theme.ts 实时同步） */
+  --glass-t: 0.5;
+  --glass-alpha: 0.65;
+  --glass-blur: 22.5px;
+  --glass-sat: 178%;
+  --rim-boost: 0.56;
+
+  --window-bg: #F5F5F7;
+  --surface-solid: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-subtle: rgba(29, 29, 31, 0.045);
+  --highlight: #FFFFFF;
+  --text-primary: #1D1D1F;
+  --text-secondary: #5E5E63;
+  --text-tertiary: #6E6E73;
+  --rim: rgba(255, 255, 255, 0.80);
+  --sheen: rgba(0, 0, 0, 0.07);
+  --line: rgba(29, 29, 31, 0.11);
+  --hover: rgba(0, 0, 0, 0.05);
+  --active-surface: rgba(0, 0, 0, 0.08);
+  --switch-off: rgba(60, 60, 67, 0.28);
+  --scrollbar: rgba(60, 60, 67, 0.28);
+
+  --accent: #1D1D1F;
+  --on-accent: #FFFFFF;
+  --ambient: #DFDFE6;
+  --ambient-2: #EAEAEF;
+
+  --sem-green: #34C759;
+  --sem-green-text: #1F7A36;
+  --sem-green-bg: rgba(52, 199, 89, 0.12);
+  --sem-orange: #FF9500;
+  --sem-orange-text: #A85400;
+  --sem-orange-bg: rgba(255, 149, 0, 0.13);
+  --sem-red: #FF3B30;
+  --sem-red-text: #D70015;
+  --sem-red-bg: rgba(255, 59, 48, 0.12);
+
+  --glass-bg: color-mix(in srgb, var(--surface-solid) calc(var(--glass-alpha) * 100%), transparent);
+  --glass-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --card-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --glass-specular: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--sheen), inset 0 0 0 1px var(--sheen);
+
+  /* 语义兼容别名（供功能区样式平滑复用） */
+  --bg: var(--window-bg);
+  --panel: var(--surface-solid);
+  --text: var(--text-primary);
+  --secondary: var(--text-secondary);
+  --muted: var(--text-tertiary);
+  --soft: var(--surface-subtle);
+  --button-text: var(--on-accent);
+  --glass-menu: var(--surface-elevated);
+  --shadow: var(--glass-shadow);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --window-bg: #121214;
+  --surface-solid: #1D1D20;
+  --surface-elevated: #252529;
+  --surface-subtle: rgba(255, 255, 255, 0.06);
+  --highlight: #FFFFFF;
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1A6;
+  --text-tertiary: #8E8E93;
+  --rim: rgba(255, 255, 255, 0.20);
+  --sheen: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.12);
+  --hover: rgba(255, 255, 255, 0.08);
+  --active-surface: rgba(255, 255, 255, 0.12);
+  --switch-off: rgba(255, 255, 255, 0.22);
+  --scrollbar: rgba(255, 255, 255, 0.24);
+  --glass-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.54), 0 2px 10px rgba(0, 0, 0, 0.28);
+  --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.22);
+
+  --sem-green: #30D158;
+  --sem-green-text: #30D158;
+  --sem-green-bg: rgba(48, 209, 88, 0.15);
+  --sem-orange: #FF9F0A;
+  --sem-orange-text: #FF9F0A;
+  --sem-orange-bg: rgba(255, 159, 10, 0.15);
+  --sem-red: #FF453A;
+  --sem-red-text: #FF6961;
+  --sem-red-bg: rgba(255, 69, 58, 0.15);
+}
+
+:root[data-theme="eyecare"] {
+  color-scheme: dark;
+  --window-bg: #161618;
+  --surface-solid: #212124;
+  --surface-elevated: #29282B;
+  --surface-subtle: rgba(230, 228, 223, 0.06);
+  --highlight: #DCD9D2;
+  --text-primary: #E6E4DF;
+  --text-secondary: #A8A6A1;
+  --text-tertiary: #94928D;
+  --rim: rgba(220, 217, 210, 0.17);
+  --sheen: rgba(220, 217, 210, 0.07);
+  --line: rgba(220, 217, 210, 0.12);
+  --hover: rgba(220, 217, 210, 0.07);
+  --active-surface: rgba(220, 217, 210, 0.11);
+  --switch-off: rgba(220, 217, 210, 0.22);
+  --scrollbar: rgba(220, 217, 210, 0.24);
+  --glass-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.50), 0 2px 10px rgba(0, 0, 0, 0.24);
+  --card-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.42), 0 1px 4px rgba(0, 0, 0, 0.20);
+
+  --sem-green: #47C266;
+  --sem-green-text: #47C266;
+  --sem-green-bg: rgba(71, 194, 102, 0.15);
+  --sem-orange: #E09624;
+  --sem-orange-text: #E09624;
+  --sem-orange-bg: rgba(224, 150, 36, 0.15);
+  --sem-red: #E0524A;
+  --sem-red-text: #E86D66;
+  --sem-red-bg: rgba(224, 82, 74, 0.15);
+}
+
+/* 四款 Apple 系统强调色（全组合实测对比度 ≥ 4.5:1） */
+:root[data-palette="graphite"][data-theme="light"]   { --accent: #1D1D1F; --on-accent: #FFFFFF; --ambient: #DFDFE6; --ambient-2: #EAEAEF; }
+:root[data-palette="graphite"][data-theme="dark"]    { --accent: #E5E5EA; --on-accent: #141416; --ambient: #3A3A40; --ambient-2: #28282C; }
+:root[data-palette="graphite"][data-theme="eyecare"] { --accent: #D4D2CD; --on-accent: #18181A; --ambient: #333336; --ambient-2: #252528; }
+
+:root[data-palette="blue"][data-theme="light"]       { --accent: #006CE0; --on-accent: #FFFFFF; --ambient: #BDE0FF; --ambient-2: #D8ECFF; }
+:root[data-palette="blue"][data-theme="dark"]        { --accent: #2997FF; --on-accent: #081524; --ambient: #1A4D8F; --ambient-2: #0F2E5C; }
+:root[data-palette="blue"][data-theme="eyecare"]     { --accent: #64AEFF; --on-accent: #0C1826; --ambient: #1D3F6B; --ambient-2: #152D4D; }
+
+:root[data-palette="indigo"][data-theme="light"]     { --accent: #5856D6; --on-accent: #FFFFFF; --ambient: #D6D5FF; --ambient-2: #E6E5FF; }
+:root[data-palette="indigo"][data-theme="dark"]      { --accent: #8380FF; --on-accent: #12112B; --ambient: #34328A; --ambient-2: #22205C; }
+:root[data-palette="indigo"][data-theme="eyecare"]   { --accent: #9492F2; --on-accent: #141329; --ambient: #2F2E6B; --ambient-2: #21204D; }
+
+:root[data-palette="teal"][data-theme="light"]       { --accent: #007A87; --on-accent: #FFFFFF; --ambient: #BCEEF5; --ambient-2: #D9F6FA; }
+:root[data-palette="teal"][data-theme="dark"]        { --accent: #40C8E0; --on-accent: #081D24; --ambient: #125061; --ambient-2: #0C3642; }
+:root[data-palette="teal"][data-theme="eyecare"]     { --accent: #63C4D4; --on-accent: #0B1D22; --ambient: #19434F; --ambient-2: #123038; }

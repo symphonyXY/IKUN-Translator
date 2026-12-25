@@ -1,0 +1,614 @@
+/* 通边液态侧栏、无边框融合顶栏、精修 Windows 窗口键与内容主画布 */
+.titlebar {
+  height: 48px;
+  padding: 0 12px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  -webkit-app-region: drag;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  background: color-mix(in srgb, var(--surface-solid) calc(var(--glass-alpha) * 78%), transparent);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  z-index: 20;
+}
+
+:root[data-material="solid"] .titlebar {
+  background: var(--surface-solid);
+  backdrop-filter: none;
+}
+
+.titlebar img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.titlebar .brand-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.title-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.window-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+
+.window-controls button {
+  width: 32px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  transition: background 120ms ease, color 120ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.window-controls button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.window-controls button:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.window-controls button:active {
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)) scale(0.94);
+}
+
+.window-controls button.window-close:hover {
+  background: var(--sem-red);
+  color: #FFFFFF;
+}
+
+.shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* 通边液态侧边栏 */
+aside.sidebar {
+  width: 224px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 12px 16px;
+  border-right: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  background: color-mix(in srgb, var(--surface-solid) calc(var(--glass-alpha) * 84%), transparent);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+
+:root[data-material="solid"] aside.sidebar {
+  background: var(--surface-solid);
+  backdrop-filter: none;
+}
+
+.sidebar-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  padding: 0 10px 8px;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-solid) 68%);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  box-shadow: inset 0 1px 0 var(--rim), 0 4px 14px -6px rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.nav button {
+  position: relative;
+  z-index: 1;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  transition: color 140ms ease, background 120ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav button:hover:not(.active) {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.nav button.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nav button.active svg {
+  color: var(--accent);
+}
+
+.nav button[data-shortcut]::after {
+  content: attr(data-shortcut);
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.nav button[data-shortcut]:hover::after,
+.nav button[data-shortcut]:focus-visible::after {
+  opacity: 0.72;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+.sidebar-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  flex: none;
+}
+
+.status-dot.running {
+  background: var(--sem-green);
+}
+
+.status-dot.starting {
+  background: var(--sem-orange);
+}
+
+.status-dot.error {
+  background: var(--sem-red);
+}
+
+.sidebar-bottom p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.side-version {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+.side-version > span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.side-update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.side-update-btn svg {
+  width: 11.5px;
+  height: 11.5px;
+  flex: none;
+}
+
+.side-update-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.side-update-btn.has-update {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  font-weight: 600;
+}
+
+.side-update-btn.has-update:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.side-update-btn:disabled {
+  opacity: 0.6;
+}
+
+/* 主滚动画布 + 顶部滚动柔化边缘 */
+main.workspace {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+.scroll-edge-top {
+  position: sticky;
+  top: 0;
+  height: 14px;
+  margin-bottom: -14px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--window-bg) 82%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  z-index: 10;
+}
+
+main.workspace.is-scrolled .scroll-edge-top {
+  opacity: 1;
+}
+
+.main-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 34px 44px;
+  animation: page-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+}
+
+.page-head h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.page-head p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+
+.section-head:first-of-type {
+  margin-top: 8px;
+}
+
+.section-head h2 {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-head h2 small {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.section-head > span {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.core-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.activity-stats {
+  margin-top: 14px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.activity-stats b {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
+
+.activity-stats .stream-status {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.empty {
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.inline-status {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--sem-orange-bg);
+  color: var(--sem-orange-text);
+  font-size: 13px;
+  border: 1px solid color-mix(in srgb, var(--sem-orange) 26%, transparent);
+}
+
+/* 任务列表 */
+.live-tasks {
+  display: grid;
+  gap: 12px;
+}
+
+.live-task {
+  padding: 18px 20px;
+  transition: border-color 140ms ease, box-shadow 180ms ease;
+}
+
+.live-task.selected-record {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent), var(--card-shadow);
+}
+
+.task-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.doc-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-item);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  flex: none;
+}
+
+.live-task strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.live-task .task-line p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.progress-number {
+  font-size: 17px;
+  font-weight: 600;
+  min-width: 48px;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.progress-number small {
+  font-size: 11px;
+  font-weight: 500;
+  margin-left: 1px;
+  color: var(--text-tertiary);
+}
+
+.progress-track {
+  position: relative;
+  height: 6px;
+  margin: 14px 0 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.task-phase {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 8px;
+}
+
+.task-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.task-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+}
+
+/* 设置页分组 */
+.settings-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.settings-group {
+  padding: 20px 22px;
+}
+
+.settings-group h2 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+
+.setting-row:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.setting-row:last-child {
+  padding-bottom: 2px;
+}
+
+.setting-row strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.setting-row p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+@media (max-width: 940px) {
+  aside.sidebar {
+    width: 196px;
+  }
+  .main-inner {
+    padding: 22px 22px 36px;
+  }
+  .core-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,336 @@
+/* 环境与自检页专属样式：复用全局 Apple Liquid Glass Token 与语义色。 */
+.diag-green {
+  color: var(--sem-green-text);
+}
+.diag-yellow {
+  color: var(--sem-orange-text);
+}
+.diag-red {
+  color: var(--sem-red-text);
+}
+.diag-checking {
+  color: var(--accent);
+}
+.diag-pending {
+  color: var(--text-tertiary);
+}
+
+.diagnostic-summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.diagnostic-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.diagnostic-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diagnostic-counts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostic-checks {
+  padding: 6px 0;
+  overflow: hidden;
+}
+
+.diagnostic-checks .check-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  transition: background 120ms ease;
+}
+
+.diagnostic-checks .check-row:first-child {
+  border-top: 0;
+}
+
+.diagnostic-checks .check-row:hover {
+  background: var(--hover);
+}
+
+.diagnostic-checks .check-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-subtle);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  flex: none;
+}
+
+.diagnostic-checks .check-icon.diag-green {
+  background: var(--sem-green-bg);
+  border-color: color-mix(in srgb, var(--sem-green) 28%, transparent);
+}
+
+.diagnostic-checks .check-icon.diag-yellow {
+  background: var(--sem-orange-bg);
+  border-color: color-mix(in srgb, var(--sem-orange) 28%, transparent);
+}
+
+.diagnostic-checks .check-icon.diag-red {
+  background: var(--sem-red-bg);
+  border-color: color-mix(in srgb, var(--sem-red) 28%, transparent);
+}
+
+.diagnostic-checks .check-icon.diag-checking {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.diagnostic-checks .check-row strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.diagnostic-checks .check-row p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.diagnostic-state {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.diagnostic-checks .button {
+  min-width: 100px;
+}
+
+.zotero-panel {
+  padding: 20px 22px;
+}
+
+.zotero-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zotero-heading strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zotero-heading p,
+.profile-picker p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.environment-path {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+
+.profile-picker {
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  margin-top: 16px;
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.profile-picker .select-trigger {
+  max-width: 320px;
+}
+
+.plugin-facts {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  margin-bottom: 14px;
+}
+
+.plugin-facts > span:last-child {
+  color: var(--text-secondary);
+}
+
+.environment-section {
+  margin-top: 24px;
+  scroll-margin: 24px;
+}
+
+.environment-message {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  overflow-wrap: anywhere;
+}
+
+.privacy-note {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.diagnostic-logs {
+  flex: 1;
+  min-height: 220px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+  font: 11.5px/1.7 var(--font-mono);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+
+/* 模态安装选择框：实底高可读 + 取消项安全焦点 */
+.environment-dialog {
+  margin: auto;
+  inset: 0;
+  max-width: 520px;
+  width: calc(100% - 48px);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-solid);
+  color: var(--text-primary);
+  padding: 22px 24px;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--rim);
+  animation: pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.environment-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.dialog-heading h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.environment-dialog p,
+.environment-dialog li {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.environment-dialog ol {
+  padding-left: 20px;
+  margin: 12px 0 16px;
+}
+
+.environment-dialog li + li {
+  margin-top: 8px;
+}
+
+.install-choice {
+  width: 100%;
+  padding: 15px 16px;
+  text-align: left;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 8px 0;
+  transition: background 120ms ease, border-color 120ms ease, transform 160ms ease;
+}
+
+.install-choice:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-solid));
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.install-choice:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.install-choice strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  display: block;
+}
+
+.install-choice span {
+  font-size: 12px;
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+}
+
+.dialog-note {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 16px;
+  font-size: 12px;
+}
+
+@media (max-width: 1020px) {
+  .diagnostic-checks .check-row {
+    flex-wrap: wrap;
+  }
+  .diagnostic-checks .grow {
+    flex-basis: 62%;
+  }
+}
+
+@media (forced-colors: active) {
+  .diag-green,
+  .diag-yellow,
+  .diag-red,
+  .diag-checking {
+    color: CanvasText;
+  }
+  .environment-dialog,
+  .install-choice {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+}

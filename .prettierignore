@@ -1,0 +1,8 @@
+node_modules/
+/dist/
+/release/
+/artifacts/
+/.backend-build/
+/resources/
+public/assets/fonts/
+package-lock.json
