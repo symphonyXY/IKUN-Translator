@@ -10,7 +10,7 @@ npm run prepare:backend
 npm run dev
 ```
 
-准备脚本下载独立 Python 3.12 至工作区本地，不调用全局 Python。当前固定基线见 `scripts/backend-sources.json`（`pdf2zh_next==2.10.2`、`BabelDOC==0.8.2`、`PyMuPDF==1.28.2` 与上游 `zotero-pdf2zh v4.3.6`）。完整版本见 `resources/requirements-lock.txt`，来源与哈希见 `resources/backend-manifest.json`。可用 `npm run check:upstream` 只读检查上游差异。
+准备脚本下载独立 Python 3.12 至工作区本地，不调用全局 Python。当前固定基线见 `scripts/backend-sources.json`（`pdf2zh_next==2.10.2`、`BabelDOC==0.8.2`、`PyMuPDF==1.28.2`、`httpx>=0.27,<1` 与上游 `zotero-pdf2zh v4.4.4`）。完整版本见 `resources/requirements-lock.txt`，来源与哈希见 `resources/backend-manifest.json`。可用 `npm run check:upstream` 只读检查上游差异。
 
 ## 常用命令
 

@@ -118,7 +118,7 @@ export function ZoteroPanel({
       <div className="actions">
         <button className="button" disabled={busy || !state?.bundled.valid} onClick={guide}>
           <FolderOpen />
-          定位 .xpi 与 2 步指引
+          手动安装插件（查看拖入步骤）
         </button>
         <button
           className="button"
@@ -168,7 +168,7 @@ export function ZoteroPanel({
         }}
       >
         <div className="dialog-heading">
-          <h2>{flow === 'choice' ? 'Zotero 正在运行' : '两步拖入安装'}</h2>
+          <h2>{flow === 'choice' ? 'Zotero 正在运行' : '手动安装 Zotero 插件（2 步完成）'}</h2>
           <button
             className="icon-button"
             aria-label="关闭安装指引"
@@ -182,31 +182,32 @@ export function ZoteroPanel({
           <>
             <p>目标：{profile?.name}。请先保存 Zotero 中的工作，再选择安装方式。</p>
             <button className="install-choice" disabled={busy} onClick={guide}>
-              <strong>① 定位 .xpi 并查看 2 步拖入指引</strong>
-              <span>推荐 · 保持 Zotero 运行，由插件管理器完成安装</span>
+              <strong>① 手动拖入安装（不用关闭 Zotero）</strong>
+              <span>推荐 · 自动打开插件所在文件夹，直接拖进 Zotero 插件窗口即可安装</span>
             </button>
             <button
               className="install-choice"
               disabled={busy}
               onClick={() => install('close-restart')}
             >
-              <strong>② 安全关闭、写入并重新启动 Zotero</strong>
+              <strong>② 自动关闭 Zotero、装好插件并重新打开</strong>
               <span>
-                {busy ? '正在等待退出或写入…' : '只请求正常退出；15 秒内未退出就停止安装'}
+                {busy ? '正在等待退出或写入…' : '仅温柔请求正常退出；若 15 秒内未退出则自动取消'}
               </span>
             </button>
           </>
         ) : (
           <>
             <ol>
-              <li>在 Zotero 打开「工具 → 插件」，保持插件管理器可见。</li>
+              <li>在 Zotero 顶部菜单点「工具 → 插件」，打开插件管理窗口。</li>
               <li>
-                将资源管理器中选中的 .xpi 拖入该窗口，确认安装；随后确认插件服务端口与此处一致。
+                把刚为你打开文件夹里已选中的插件文件（.xpi）直接拖进 Zotero
+                插件窗口并确认安装；随后核对端口一致即可。
               </li>
             </ol>
             <button className="button" disabled={busy} onClick={guide}>
               <FolderOpen />
-              再次定位内置 .xpi
+              重新打开插件所在文件夹
             </button>
           </>
         )}

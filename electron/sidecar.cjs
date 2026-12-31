@@ -77,10 +77,11 @@ function readBundledEngineVersion(resources) {
 }
 
 class Sidecar extends EventEmitter {
-  constructor({ resources, dataDir, port = 8890 }) {
+  constructor({ resources, dataDir, port = 8890, isolated = false }) {
     super();
     this.resources = resources;
     this.dataDir = dataDir;
+    this.isolated = Boolean(isolated);
     fs.mkdirSync(dataDir, { recursive: true });
     this.log = new RotatingLog(path.join(dataDir, 'logs'));
     const validPort = Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 8890;
@@ -91,6 +92,7 @@ class Sidecar extends EventEmitter {
       message: '引擎已停止',
       pid: null,
       engineVersion: readBundledEngineVersion(resources),
+      omniPaper: false,
     };
     this.queue = Promise.resolve();
     this.child = null;
@@ -173,6 +175,25 @@ class Sidecar extends EventEmitter {
       const wasRunning = !!this.child;
       await this._stop();
       this.update({ port });
+      return wasRunning ? this._start() : this.snapshot();
+    });
+  }
+
+  setDataDir(nextDir) {
+    if (typeof nextDir !== 'string' || !nextDir.trim() || !path.isAbsolute(nextDir)) {
+      return Promise.reject(new Error('数据目录路径无效'));
+    }
+    const target = path.resolve(nextDir.trim());
+    this.cancelStart = false;
+    return this.action(async () => {
+      if (target.toLowerCase() === path.resolve(this.dataDir).toLowerCase()) {
+        return this.snapshot();
+      }
+      fs.mkdirSync(target, { recursive: true });
+      const wasRunning = !!this.child;
+      await this._stop();
+      this.dataDir = target;
+      this.log = new RotatingLog(path.join(target, 'logs'));
       return wasRunning ? this._start() : this.snapshot();
     });
   }
@@ -277,6 +298,7 @@ class Sidecar extends EventEmitter {
         PYTHONUTF8: '1',
         PYTHONUNBUFFERED: '1',
       };
+      if (this.isolated) env.IKUN_ISOLATED_TEST = '1';
       delete env.PYTHONHOME;
       delete env.PYTHONPATH;
       delete env.IKUN_DATA_DIR;
@@ -337,6 +359,7 @@ class Sidecar extends EventEmitter {
           status: stopping ? 'stopped' : 'error',
           phase: stopping ? 'idle' : 'error',
           pid: null,
+          omniPaper: false,
           message: stopping ? '引擎已停止' : `引擎退出 (${code ?? signal})，请查看后端日志。`,
         });
       });
@@ -370,6 +393,7 @@ class Sidecar extends EventEmitter {
             version: health.version,
             python: health.python,
             engineVersion: health.engineVersion || this.state.engineVersion,
+            omniPaper: Boolean(health.omniPaper),
           });
           let checking = false;
           this.timer = setInterval(async () => {

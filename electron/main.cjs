@@ -4,6 +4,7 @@ const PROCESS_START = performance.now();
 const {
   app,
   BrowserWindow,
+  WebContentsView,
   ipcMain,
   nativeTheme,
   shell,
@@ -33,18 +34,29 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
+const {
+  dataPaths,
+  validateDataDirPath,
+} = require('./data-paths.cjs');
 const qa = ['--desktop-test', '--companion-test', '--environment-test', '--appearance-test'].some(
   (flag) => process.argv.includes(flag),
 );
-const { dataDir, preferencesDir } = require('./data-paths.cjs').dataPaths(
-  app,
-  process.env,
-  process.execPath,
-  qa,
-);
-fs.mkdirSync(dataDir, { recursive: true });
-app.setPath('userData', dataDir);
-app.setPath('sessionData', path.join(dataDir, 'electron-session'));
+const initialResources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '../resources');
+const {
+  dataDir: initialDataDir,
+  defaultDataDir,
+  shellDataDir,
+  preferencesDir,
+  fallbackNotice,
+} = dataPaths(app, process.env, process.execPath, qa, {
+  ensureWritable: true,
+  resources: initialResources,
+  appPath: app.getAppPath(),
+});
+fs.mkdirSync(shellDataDir, { recursive: true });
+fs.mkdirSync(initialDataDir, { recursive: true });
+app.setPath('userData', shellDataDir);
+app.setPath('sessionData', path.join(shellDataDir, 'electron-session'));
 
 // 单实例锁前置，重复启动时毫秒级退出且不加载业务模块。
 if (!app.requestSingleInstanceLock()) {
@@ -65,9 +77,12 @@ function boot() {
   const { createPreferencesController } = require('./desktop/preferences.cjs');
   const { createNotifications } = require('./desktop/notifications.cjs');
   const { registerDesktopIpc } = require('./desktop/ipc.cjs');
+  const { createPaperView } = require('./desktop/paper-view.cjs');
   const { createWindowAppearance, createMainWindow } = require('./desktop/window.cjs');
 
-  const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '../resources');
+  const resources = initialResources;
+  let currentDataDir = initialDataDir;
+  const getDataDir = () => currentDataDir;
   const branding = windowsBranding({
     packaged: app.isPackaged,
     resourcesPath: resources,
@@ -75,7 +90,12 @@ function boot() {
     execPath: process.execPath,
   });
   const settings = new Settings(preferencesDir);
-  const sidecar = new Sidecar({ resources, dataDir, port: settings.snapshot().port });
+  const sidecar = new Sidecar({
+    resources,
+    dataDir: currentDataDir,
+    port: settings.snapshot().port,
+    isolated: qa,
+  });
   if (!settings.existedOnLoad && !settings.loadError) {
     try {
       settings.update({ port: sidecar.state.port });
@@ -87,6 +107,7 @@ function boot() {
 
   let win,
     pill,
+    paperView,
     tray,
     trayController,
     trayPopup,
@@ -134,7 +155,7 @@ function boot() {
   async function openOutput(taskId) {
     if (taskId !== undefined && !hub.state.tasks.some((t) => t.taskId === taskId && t.hasOutput))
       throw Error('该记录没有可用译文');
-    const directory = path.join(dataDir, 'translated');
+    const directory = path.join(currentDataDir, 'translated');
     fs.mkdirSync(directory, { recursive: true });
     const error = await shell.openPath(directory);
     if (error) throw Error(error);
@@ -162,12 +183,20 @@ function boot() {
       const running = !!sidecar.child;
       await sidecar._stop();
       try {
-        return await clearScratch(dataDir);
+        return await clearScratch(currentDataDir);
       } finally {
         if (running) await sidecar._start();
       }
     });
   }
+  const getStorageInfo = () => ({
+    dataDir: currentDataDir,
+    defaultDataDir,
+    isCustom: currentDataDir.toLowerCase() !== defaultDataDir.toLowerCase(),
+    isPreferredDrive: currentDataDir.toLowerCase().startsWith('d:\\'),
+    outputDir: path.join(currentDataDir, 'translated'),
+    omniOutputDir: path.join(currentDataDir, 'translated', 'omni-paper'),
+  });
 
   function registerOfflineFontProtocol() {
     const fallbackFont = path.join(
@@ -305,13 +334,57 @@ function boot() {
       win.on('closed', () => clearTimeout(boundsTimer));
 
       pill = new Pill({ settings, system, load, showMain, onError: errorNotice });
+      paperView = createPaperView({
+        WebContentsView,
+        win,
+        app,
+        shell,
+        sidecar,
+        settings,
+        system,
+        dataDir: currentDataDir,
+        send,
+        errorNotice,
+      });
       appearance();
 
-      const environment = registerDesktopIpc({
+      let environment;
+      async function switchDataDir(rawTarget, { resetToDefault = false } = {}) {
+        const snapshot = await hub.refresh();
+        if (sidecar.child && snapshot.unavailable) {
+          throw Error('无法确认任务状态，请等待引擎恢复后再更改目录');
+        }
+        if (hub.state.tasks.some((t) => !t.finished)) {
+          throw Error('当前有正在进行的翻译任务，请等待完成或取消后再更改目录');
+        }
+        const nextDir = resetToDefault
+          ? defaultDataDir
+          : validateDataDirPath(rawTarget, { resources, appPath: app.getAppPath() });
+        if (nextDir.toLowerCase() === currentDataDir.toLowerCase()) {
+          return { changed: false, ...getStorageInfo() };
+        }
+        const { dataIntegrity } = require('./environment/diagnostics.cjs');
+        fs.mkdirSync(nextDir, { recursive: true });
+        const probe = await dataIntegrity(nextDir);
+        if (!probe.writable) throw Error('所选目录无法写入，请检查文件夹权限');
+
+        const isDefault = nextDir.toLowerCase() === defaultDataDir.toLowerCase();
+        settings.update({ dataDir: isDefault ? null : nextDir });
+        await sidecar.setDataDir(nextDir);
+        currentDataDir = nextDir;
+        environment?.setDataDir?.(nextDir);
+        paperView?.setDataDir?.(nextDir);
+        const info = getStorageInfo();
+        send('storage:changed', info);
+        return { changed: true, ...info };
+      }
+
+      environment = registerDesktopIpc({
         ipcMain,
         app,
         win,
         pill,
+        paperView,
         showMain,
         send,
         system,
@@ -321,12 +394,15 @@ function boot() {
         sidecar,
         openOutput,
         clearCache,
+        getStorageInfo,
+        switchDataDir,
+        getDataDir,
         notify,
         dialog,
         clipboard,
         shell,
         resources,
-        dataDir,
+        dataDir: currentDataDir,
         startupMetrics,
         takePendingRecord: () => {
           const result = pendingTask;
@@ -366,10 +442,10 @@ function boot() {
             settings,
             updateSettings,
             sidecar,
-            dataDir,
+            dataDir: currentDataDir,
           });
         if (process.argv.includes('--desktop-test'))
-          require('../scripts/desktop-smoke.cjs')({ app, win, sidecar, dataDir });
+          require('../scripts/desktop-smoke.cjs')({ app, win, sidecar, dataDir: currentDataDir });
         if (process.argv.includes('--environment-test'))
           require('../scripts/environment-smoke.cjs')({
             app,
@@ -379,7 +455,7 @@ function boot() {
             settings,
             environment,
             updateSettings,
-            dataDir,
+            dataDir: currentDataDir,
             dialog,
             clipboard,
             shell,
@@ -396,7 +472,7 @@ function boot() {
             notify,
             updateSettings,
             showMain,
-            dataDir,
+            dataDir: currentDataDir,
             getLoginState,
             clearCache,
             openOutput,
@@ -438,6 +514,7 @@ function boot() {
           startupMetrics.mark('engineReadyMs');
           startupMetrics.maybeFlush(sidecar.log, { silent });
         }
+        paperView?.handleEngineStatus(state);
         send('engine:changed', state);
         rebuildTray();
       });
@@ -452,6 +529,7 @@ function boot() {
       hub.on('terminal', (task) => notify(task));
       settings.on('changed', (value) => {
         appearance();
+        void paperView?.applyTheme();
         send('settings:changed', value);
         rebuildTray();
         if (quitting || !value.miniPill) pill.disposeWindow();
@@ -466,10 +544,12 @@ function boot() {
       });
       nativeTheme.on('updated', () => {
         appearance();
+        void paperView?.applyTheme();
         trayPopup?.update();
         send('system:changed', system());
       });
       if (settings.loadError) errorNotice(settings.loadError);
+      if (fallbackNotice) errorNotice(fallbackNotice);
     })
     .catch((error) => {
       sidecar.log.write(String(error));
@@ -482,6 +562,7 @@ function boot() {
     if (quitting) return;
     quitting = true;
     startupMetrics.flush(sidecar.log);
+    paperView?.destroy();
     trayPopup?.destroy();
     pill?.disposeWindow();
     closeNotifications();

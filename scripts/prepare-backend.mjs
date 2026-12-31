@@ -59,6 +59,7 @@ const DEFAULT_BASELINE = [
   'packaging>=24,<27',
   'bitstring>=4.3.0,<5',
   'psutil>=6,<8',
+  'httpx>=0.27,<1',
 ];
 const argv = process.argv.slice(2);
 const refreshAll = argv.includes('--refresh-sources');

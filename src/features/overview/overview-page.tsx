@@ -1,6 +1,6 @@
 // 概览页：单视图唯一主按钮、引擎与 Zotero 双焦点液态卡、实时进度舞台与可行动空状态。
 import type { Workbench } from '../../app/use-workbench';
-import { Activity, Play, RefreshCw, Square, ShieldCheck } from 'lucide-react';
+import { Activity, FileCode2, Play, RefreshCw, Square, ShieldCheck } from 'lucide-react';
 import { GlassCard } from '../../components/glass-card';
 import { TaskFeed } from '../tasks/task-feed';
 import { ZoteroOverview } from '../environment/zotero-status';
@@ -98,6 +98,7 @@ export function OverviewPage({
           <p role="status" aria-live="polite" title={engine.message}>
             {engine.message}
             {engine.engineVersion ? ` · pdf2zh_next ${engine.engineVersion}` : ' · pdf2zh_next'}
+            {engine.omniPaper ? ' · OmniPaper' : ''}
           </p>
           <div
             className="endpoint"
@@ -131,6 +132,10 @@ export function OverviewPage({
             >
               <RefreshCw className={engine.status === 'starting' ? 'spin' : ''} />
               重启
+            </button>
+            <button type="button" className="button" onClick={() => setPage('paper')}>
+              <FileCode2 />
+              论文工作台
             </button>
           </div>
         </GlassCard>

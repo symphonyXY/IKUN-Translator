@@ -18,6 +18,7 @@ const defaults = Object.freeze({
   notifications: true,
   pillPosition: null,
   windowBounds: null,
+  dataDir: null,
   port: 8890,
 });
 
@@ -84,6 +85,14 @@ function validate(patch) {
             maximized: Boolean(value.maximized),
           }
         : null;
+    } else if (key === 'dataDir') {
+      if (
+        value !== null &&
+        !(typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 512 && path.isAbsolute(value.trim()))
+      ) {
+        throw Error('设置值无效：' + key);
+      }
+      result[key] = value === null ? null : path.resolve(value.trim());
     } else if (typeof value !== 'boolean') {
       throw Error('设置值无效：' + key);
     } else {

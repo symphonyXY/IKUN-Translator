@@ -131,7 +131,7 @@ export function ZoteroOverview({
       <div className="actions">
         <button className="button" onClick={showPlugin}>
           <FolderOpen />
-          定位插件文件
+          打开插件文件夹
         </button>
         <button className="button" onClick={open}>
           <ClipboardCheck />

@@ -1,6 +1,6 @@
 # IKUN Translator 架构与目录职责
 
-版本以根目录 `package.json` 为准（全新 1.0.0 架构）。项目使用 Electron + React + TypeScript + Python，界面、桌面集成、原生系统探测与翻译引擎严格分层；后续 agent 先读根目录 `AGENTS.md`。
+版本以根目录 `package.json` 为准（当前 `1.1.0`，基于 1.0.0 极速架构演进）。项目使用 Electron + React + TypeScript + Python，界面、桌面集成、原生系统探测与翻译引擎严格分层；后续 agent 先读根目录 `AGENTS.md`。
 
 ## 源码分区
 
@@ -14,12 +14,13 @@
 | src/utils/ | 二阶可打断物理弹簧、DOM 缓存版全局镜面追光微磁吸与统一玻璃主题同步 |
 | src/features/overview/ | 引擎、Zotero 连接与任务概览 |
 | src/features/tasks/ | 任务列表、状态筛选、历史搜索与进度文案 |
+| src/features/paper/ | 内嵌 OmniPaper 论文工作台视图与工具栏 |
 | src/features/settings/ | 外观与液态玻璃、常规设置、程序与上游更新检测、存储与预览 |
 | src/features/environment/ | Zotero 安装引导、实时分步自检与滑出日志抽屉 |
 | src/features/progress-pill/ | 进度胶囊、指针拖动及独立样式 |
 | src/styles/ | 6 层 Apple Liquid Glass 样式（tokens / base / surfaces / layout / controls / motion） |
 | electron/main.cjs | 单实例前置锁、只读离线字体协议、优先建窗与延后外设初始化 |
-| electron/desktop/ | 窗口、窗口边界纠偏、启动毫秒打卡、托盘、通知、自启偏好与受限 IPC |
+| electron/desktop/ | 窗口、窗口边界纠偏、内嵌论文工作台视图、启动毫秒打卡、托盘、通知、自启偏好与受限 IPC |
 | electron/environment/ | 原生轻量 Windows / Zotero 检测、分步错峰自检、上游变更检测、应用内更新、完整性、修复及诊断导出 |
 | electron/sidecar.cjs | Python 启停、握手唤醒健康检查和进程回收 |
 | electron/task-hub.cjs | 单一 SSE 订阅、任务对账、取消与历史 |
@@ -59,7 +60,7 @@
 
 ## 运行数据与离线边界
 
-运行数据位于 `%LOCALAPPDATA%/IKUN Translator/`，桌面偏好位于 `%APPDATA%/IKUN Translator/settings.json`（全新 `1.0.0` 精简 schema，原子写盘且坏配置自动备份自愈）。
+运行数据在存在可写 D 盘时默认位于 `D:\IKUN Translator Data`（无 D 盘时自动回退至 `%LOCALAPPDATA%/IKUN Translator/`），支持在设置页自定义并在运行时安全切换；桌面偏好位于 `%APPDATA%/IKUN Translator/settings.json`（原子写盘且坏配置自动备份自愈）。
 
 本机 Python 3.12、引擎、版面识别模型与简体中文/英文核心字体随安装版离线提供；若翻译为日/韩/繁体中文，首次用到时自动按需下载对应字体至用户缓存目录。在线翻译服务仍需网络和用户配置；离线模型仅用于 PDF 版面识别，不是内置翻译大模型。
 

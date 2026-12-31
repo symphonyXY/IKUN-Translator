@@ -44,7 +44,20 @@ type Preferences = {
     height: number;
     maximized?: boolean;
   } | null;
+  dataDir?: string | null;
   port: number;
+};
+type StorageInfo = {
+  dataDir: string;
+  defaultDataDir: string;
+  isCustom: boolean;
+  isPreferredDrive: boolean;
+  outputDir: string;
+  omniOutputDir: string;
+};
+type StorageChangeResult = StorageInfo & {
+  canceled?: boolean;
+  changed?: boolean;
 };
 type PillState = {
   task: TranslationTask | null;
@@ -63,6 +76,16 @@ type EngineInfo = {
   version?: string;
   python?: string;
   engineVersion?: string;
+  omniPaper?: boolean;
+};
+type PaperViewState = {
+  status: 'offline' | 'loading' | 'ready' | 'error';
+  url?: string;
+  message?: string;
+};
+type PaperDownloadNotice = {
+  fileName: string;
+  filePath?: string;
 };
 interface Window {
   pill?: {
@@ -124,6 +147,19 @@ interface Window {
     onSettings: (cb: (value: Preferences) => void) => () => void;
     onRecord: (cb: (id: string) => void) => () => void;
     onError: (cb: (message: string) => void) => () => void;
+    syncPaperView?: (options: {
+      visible: boolean;
+      bounds?: { x: number; y: number; width: number; height: number };
+    }) => Promise<{ visible: boolean; url?: string }>;
+    reloadPaperView?: () => Promise<boolean>;
+    openPaperInBrowser?: () => Promise<string>;
+    openPaperOutput?: () => Promise<void>;
+    onPaperState?: (cb: (state: PaperViewState) => void) => () => void;
+    onPaperDownloaded?: (cb: (info: PaperDownloadNotice) => void) => () => void;
+    getStorageInfo?: () => Promise<StorageInfo | null>;
+    chooseDataDir?: () => Promise<StorageChangeResult>;
+    resetDataDir?: () => Promise<StorageChangeResult>;
+    onStorageChanged?: (cb: (info: StorageInfo) => void) => () => void;
   };
 }
 

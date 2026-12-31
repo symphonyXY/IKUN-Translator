@@ -18,6 +18,8 @@ import { OverviewPage } from '../features/overview/overview-page';
 import { TasksPage } from '../features/tasks/tasks-page';
 import { initGlassCursor } from '../utils/glass-cursor';
 
+const loadPaperPage = () =>
+  import('../features/paper/paper-page').then((m) => ({ default: m.PaperPage }));
 const loadSettingsPage = () =>
   import('../features/settings/settings-page').then((m) => ({ default: m.SettingsPage }));
 const loadDiagnosticsPage = () =>
@@ -25,6 +27,7 @@ const loadDiagnosticsPage = () =>
 const loadContextMenuLayer = () =>
   import('../components/context-menu').then((m) => ({ default: m.ContextMenuLayer }));
 
+const PaperPage = lazy(loadPaperPage);
 const SettingsPage = lazy(loadSettingsPage);
 const DiagnosticsPage = lazy(loadDiagnosticsPage);
 const ContextMenuLayer = lazy(loadContextMenuLayer);
@@ -49,6 +52,7 @@ export function App() {
   // 首帧挂载后立即预热其余子页代码块，避免受隐藏窗口定时器节流影响并确保切页零闪烁。
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
+      void loadPaperPage();
       void loadDiagnosticsPage();
       void loadSettingsPage();
       void loadContextMenuLayer();
@@ -56,11 +60,11 @@ export function App() {
     return () => window.cancelAnimationFrame(id);
   }, []);
 
-  // 全局顺手快捷键：Ctrl+1~4 切页、Ctrl+R 刷新状态
+  // 全局顺手快捷键：Ctrl+1~5 切页、Ctrl+R 刷新状态
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!event.ctrlKey || event.altKey || event.metaKey) return;
-      if (['1', '2', '3', '4'].includes(event.key)) {
+      if (['1', '2', '3', '4', '5'].includes(event.key)) {
         const target = nav[Number(event.key) - 1];
         if (target) {
           event.preventDefault();
@@ -74,6 +78,13 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [navigate, refreshView]);
+
+  // 离开论文工作台时立即隐藏内嵌视图，避免切换页面后残留覆盖层
+  useEffect(() => {
+    if (page !== 'paper') {
+      void window.desktop?.syncPaperView?.({ visible: false });
+    }
+  }, [page]);
 
   // 切页后归零滚动位置
   useEffect(() => {
@@ -92,15 +103,26 @@ export function App() {
         <Sidebar {...navState} />
         <main
           ref={mainRef}
-          className={'workspace ' + (scrolled ? 'is-scrolled' : '')}
+          className={
+            'workspace ' + (scrolled ? 'is-scrolled ' : '') + (page === 'paper' ? 'paper-mode' : '')
+          }
           onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}
         >
           <div className="scroll-edge-top" aria-hidden="true" />
-          <div key={page} className="main-inner">
+          <div key={page} className={page === 'paper' ? 'main-inner paper-inner' : 'main-inner'}>
             {page === 'overview' && <OverviewPage {...navState} />}
             {page === 'tasks' && <TasksPage {...navState} />}
-            {(page === 'check' || page === 'settings') && (
+            {(page === 'paper' || page === 'check' || page === 'settings') && (
               <Suspense fallback={null}>
+                {page === 'paper' && (
+                  <PaperPage
+                    engine={state.engine}
+                    running={state.running}
+                    busy={state.busy}
+                    engineAction={state.engineAction}
+                    flash={state.flash}
+                  />
+                )}
                 {page === 'check' && (
                   <DiagnosticsPage
                     environment={state.environment}
@@ -125,7 +147,10 @@ export function App() {
         />
       </Suspense>
       {toasts.length > 0 && (
-        <div className="toast-stack" aria-live="polite">
+        <div
+          className={page === 'paper' ? 'toast-stack toast-top' : 'toast-stack'}
+          aria-live="polite"
+        >
           {toasts.map((item) => (
             <div key={item.id} className="toast" role="status">
               {item.text}

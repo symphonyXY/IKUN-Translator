@@ -601,6 +601,142 @@ main.workspace.is-scrolled .scroll-edge-top {
   margin-top: 2px;
 }
 
+.storage-dir-row {
+  align-items: flex-start;
+}
+
+.storage-dir-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.storage-dir-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.storage-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+}
+
+.storage-path {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-item);
+  background: var(--surface-subtle);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  word-break: break-all;
+  user-select: text;
+}
+
+/* 论文工作台（内嵌 OmniPaper 视图） */
+main.workspace.paper-mode {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+main.workspace.paper-mode .scroll-edge-top {
+  display: none;
+}
+
+.main-inner.paper-inner {
+  max-width: none;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.paper-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.paper-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.paper-toolbar-title h1 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.paper-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  width: 100%;
+  background: var(--window-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paper-viewport-fallback {
+  max-width: 440px;
+  padding: 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+}
+
+.paper-viewport-fallback svg,
+.paper-offline svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+
+.paper-viewport-fallback strong,
+.paper-offline strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.paper-viewport-fallback p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.paper-offline {
+  flex: 1;
+  margin: 20px 24px;
+  justify-content: center;
+}
+
 @media (max-width: 940px) {
   aside.sidebar {
     width: 196px;

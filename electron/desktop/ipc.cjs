@@ -1,11 +1,13 @@
 // 桌面 IPC 只接受主窗口或胶囊的可信 frame，并转交业务模块。
 const path = require('node:path');
+const fs = require('node:fs');
 const { registerEnvironment } = require('../environment/ipc.cjs');
 function registerDesktopIpc({
   ipcMain,
   app,
   win,
   pill,
+  paperView,
   showMain,
   send,
   system,
@@ -15,6 +17,9 @@ function registerDesktopIpc({
   sidecar,
   openOutput,
   clearCache,
+  getStorageInfo,
+  switchDataDir,
+  getDataDir,
   notify,
   takePendingRecord,
   dialog,
@@ -24,6 +29,7 @@ function registerDesktopIpc({
   dataDir,
   startupMetrics,
 }) {
+  const resolveDataDir = () => (typeof getDataDir === 'function' ? getDataDir() : dataDir);
   const trusted = (e) =>
     win &&
     !win.isDestroyed() &&
@@ -82,7 +88,8 @@ function registerDesktopIpc({
     dialog,
     clipboard,
     resources,
-    dataDir,
+    dataDir: resolveDataDir(),
+    getDataDir: resolveDataDir,
     sidecar,
     settings,
     hub,
@@ -98,7 +105,36 @@ function registerDesktopIpc({
       settings.update({ port: result.port });
       return result;
     },
-    'logs:open': () => shell.openPath(path.join(dataDir, 'logs')),
+    'logs:open': () => {
+      const directory = path.join(resolveDataDir(), 'logs');
+      fs.mkdirSync(directory, { recursive: true });
+      return shell.openPath(directory);
+    },
+    'storage:get': () => (typeof getStorageInfo === 'function' ? getStorageInfo() : null),
+    'storage:choose': async () => {
+      if (typeof switchDataDir !== 'function') throw Error('当前环境不支持修改数据目录');
+      const result = await dialog.showOpenDialog(win, {
+        title: '选择数据与译文保存目录（推荐 D 盘或大容量分区）',
+        defaultPath: resolveDataDir(),
+        properties: ['openDirectory', 'createDirectory'],
+      });
+      if (result.canceled || !result.filePaths.length) return { canceled: true };
+      const updated = await switchDataDir(result.filePaths[0], { resetToDefault: false });
+      return { canceled: false, ...updated };
+    },
+    'storage:reset': async () => {
+      if (typeof switchDataDir !== 'function') throw Error('当前环境不支持重置数据目录');
+      return switchDataDir(null, { resetToDefault: true });
+    },
+    'paper:sync': (options) => paperView?.sync(options) ?? { visible: false },
+    'paper:reload': () => paperView?.reload() ?? false,
+    'paper:open-browser': () => paperView?.openInBrowser(),
+    'paper:open-output': async () => {
+      const directory = path.join(resolveDataDir(), 'translated', 'omni-paper');
+      fs.mkdirSync(directory, { recursive: true });
+      const error = await shell.openPath(directory);
+      if (error) throw Error(error);
+    },
   }))
     handle(channel, action);
 

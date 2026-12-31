@@ -33,8 +33,19 @@ try {
   check('sidecar starts', start);
   const base = `http://127.0.0.1:${start.port}`;
   for (const route of ['/health', '/api/tasks', '/api/history', '/api/config', '/translatedInfo']) {
-    const r = await fetch(base + route); assert.equal(r.status, 200); check(route, await r.json());
+    const r = await fetch(base + route); assert.equal(r.status, 200);
+    const payload = await r.json();
+    if (route === '/health') {
+      assert.equal(payload.omniPaper, true, 'OmniPaper should be attached on loopback');
+      assert.equal(payload.omniPaperStatus, 'ready', 'OmniPaper status should be ready');
+    }
+    check(route, payload);
   }
+  const paperRes = await fetch(base + '/paper');
+  assert.equal(paperRes.status, 200);
+  const paperHtml = await paperRes.text();
+  assert.match(paperHtml, /OmniPaper/i);
+  check('/paper workbench', { bytes: paperHtml.length });
   const sseAbort = new AbortController();
   const sse = await fetch(base + '/events', { signal: sseAbort.signal });
   assert.match(sse.headers.get('content-type'), /text\/event-stream/);

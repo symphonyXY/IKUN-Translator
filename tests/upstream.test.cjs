@@ -253,3 +253,79 @@ test('UpstreamChecker uses zero-API-quota endpoints with ETag 304 caching and co
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('UpstreamChecker streams large multi-MB diffs and preserves category counts across chunk splits', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ikun-upstream-stream-'));
+  const shaOld = '3333333333333333333333333333333333333333';
+  const shaNew = '4444444444444444444444444444444444444444';
+  try {
+    fs.writeFileSync(
+      path.join(dir, 'backend-manifest.json'),
+      JSON.stringify({ upstreamCommit: shaOld, plugin: { version: 'v4.3.6' } }),
+    );
+    const pad = '+' + 'x'.repeat(250 * 1024) + '\n';
+    const chunks = [
+      'diff --git a/server/req',
+      'uirements.txt b/server/requirements.txt\n+httpx>=0.27,<1\n',
+      ...Array.from({ length: 10 }, () => pad),
+      'diff --git a/server/omni_local.py b/server/omni_local.py\n+def attach(): pass\n',
+      'diff --git a/plugin/src/index.ts b/plugin/src/index.ts\n+export {}\n',
+      'diff --git a/README.md b/README.md\n+updated\n',
+    ].map((s) => Buffer.from(s, 'utf8'));
+
+    const checker = new UpstreamChecker({
+      resources: dir,
+      appVersion: '1.0.0',
+      fetcher: async (url) => {
+        if (url.endsWith('/releases/latest')) {
+          const tag = url.includes('IKUN-Translator') ? 'v1.0.0' : 'v4.4.4';
+          return {
+            status: 302,
+            ok: false,
+            headers: new Map([['location', `https://github.com/org/repo/releases/tag/${tag}`]]),
+          };
+        }
+        if (url.endsWith('/commits/main.atom')) {
+          return {
+            status: 200,
+            ok: true,
+            headers: new Map(),
+            text: async () =>
+              `<feed><entry><id>Commit/${shaNew}</id><title>Release 4.4.4</title></entry><entry><id>Commit/${shaOld}</id><title>Release 4.3.6</title></entry></feed>`,
+          };
+        }
+        if (url.endsWith('.diff')) {
+          let i = 0;
+          return {
+            status: 200,
+            ok: true,
+            headers: new Map([['content-length', String(3 * 1024 * 1024)]]),
+            body: {
+              getReader() {
+                return {
+                  async read() {
+                    if (i >= chunks.length) return { done: true, value: undefined };
+                    return { done: false, value: chunks[i++] };
+                  },
+                  async cancel() {},
+                  releaseLock() {},
+                };
+              },
+            },
+          };
+        }
+        throw new Error('unexpected url: ' + url);
+      },
+    });
+
+    const result = await checker.check({ force: true });
+    assert.equal(result.verdict, 'update-required');
+    assert.equal(result.upstream.truncated, false);
+    assert.deepEqual(result.upstream.categories.dependency, ['server/requirements.txt']);
+    assert.deepEqual(result.upstream.categories.server, ['server/omni_local.py']);
+    assert.deepEqual(result.upstream.categories.plugin, ['plugin/src/index.ts']);
+    assert.deepEqual(result.upstream.categories.docs, ['README.md']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -1,6 +1,6 @@
 {
-  "upstreamCommit": "8a322a5c3dbd0cfe7a4fba9e9a52d37de75e5edb",
-  "pluginVersion": "v4.3.6",
+  "upstreamCommit": "2df54cce3feb55c36e1b1988c6ac818f1b8594f7",
+  "pluginVersion": "v4.4.4",
   "baseline": [
     "pdf2zh_next==2.10.2",
     "BabelDOC==0.8.2",
@@ -10,7 +10,8 @@
     "toml>=0.10,<1",
     "packaging>=24,<27",
     "bitstring>=4.3.0,<5",
-    "psutil>=6,<8"
+    "psutil>=6,<8",
+    "httpx>=0.27,<1"
   ],
   "python": {
     "url": "https://api.github.com/repos/astral-sh/python-build-standalone/releases/assets/788326456",
@@ -50,7 +51,7 @@
   },
   "plugin": {
     "name": "zotero-pdf-2-zh.xpi",
-    "browser_download_url": "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.3.6/zotero-pdf-2-zh.xpi",
-    "digest": "sha256:6e2f0d8af37e16b840963af3fd4b3ec4a147ef0480adb790bcb99fa83dc5aac6"
+    "browser_download_url": "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.4.4/zotero-pdf-2-zh.xpi",
+    "digest": "sha256:cbcae245825511d727bab718c8ca57ef8c8e5657ec2395d2cc16adc51338b41c"
   }
 }

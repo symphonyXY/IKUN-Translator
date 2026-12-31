@@ -313,15 +313,34 @@ export function UpstreamSettings({ environment, openExternal, flash }: Props) {
 
                 {commitsExpanded && (
                   <div className="upstream-details">
-                    <div className="upstream-meta">
-                      <span>依赖基线：{upstream.upstream.categories.dependency.length}</span>
-                      <span>服务端核心：{upstream.upstream.categories.server.length}</span>
-                      <span>插件源码：{upstream.upstream.categories.plugin.length}</span>
-                      <span>文档/测试：{upstream.upstream.categories.docs.length}</span>
-                      {upstream.upstream.latestRelease?.tag && (
-                        <span>上游最新 Release：{upstream.upstream.latestRelease.tag}</span>
-                      )}
-                    </div>
+                    {(() => {
+                      const cats = upstream.upstream.categories;
+                      const totalFiles =
+                        cats.dependency.length +
+                        cats.server.length +
+                        cats.plugin.length +
+                        cats.docs.length +
+                        cats.other.length;
+                      return (
+                        <div className="upstream-meta">
+                          {upstream.upstream.truncated && totalFiles === 0 ? (
+                            <span>变更范围较大（已按上游提交与发版记录判定）</span>
+                          ) : (
+                            <>
+                              <span>依赖基线：{cats.dependency.length}</span>
+                              <span>服务端核心：{cats.server.length}</span>
+                              <span>插件源码：{cats.plugin.length}</span>
+                              <span>文档/测试：{cats.docs.length}</span>
+                              {cats.other.length > 0 && <span>其他：{cats.other.length}</span>}
+                              {upstream.upstream.truncated && <span>（仅统计前段差异）</span>}
+                            </>
+                          )}
+                          {upstream.upstream.latestRelease?.tag && (
+                            <span>上游最新 Release：{upstream.upstream.latestRelease.tag}</span>
+                          )}
+                        </div>
+                      );
+                    })()}
                     {upstream.upstream.commits.length > 0 && (
                       <ul className="upstream-commit-list">
                         {upstream.upstream.commits.map((commit) => (

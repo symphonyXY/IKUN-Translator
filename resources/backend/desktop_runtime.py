@@ -5,12 +5,16 @@ from pathlib import Path
 
 _protected = False
 
-def protect_runtime():
+def protect_runtime(extra_writable_dirs=()):
     global _protected
     if _protected:
         return
     _protected = True
     root = Path(os.environ['IKUN_DATA_DIR']).resolve()
+    allowed_roots = [root]
+    for extra in extra_writable_dirs:
+        if extra:
+            allowed_roots.append(Path(os.fsdecode(extra)).resolve())
     sys.dont_write_bytecode = True
 
     def check(p):
@@ -18,7 +22,9 @@ def protect_runtime():
             if os.fsdecode(p).upper() in {'NUL', '\\\\.\\NUL'}:
                 return
             p = Path(os.fsdecode(p)).resolve()
-            if p != root and root not in p.parents and str(p).upper() != 'NUL':
+            if str(p).upper() == 'NUL':
+                return
+            if not any(p == allowed or allowed in p.parents for allowed in allowed_roots):
                 raise PermissionError(f'IKUN runtime write outside user data denied: {p}')
 
     def audit(event, args):

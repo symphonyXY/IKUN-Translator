@@ -548,6 +548,11 @@
   pointer-events: none;
 }
 
+.toast-stack.toast-top {
+  bottom: auto;
+  top: 56px;
+}
+
 .toast {
   pointer-events: auto;
   max-width: min(520px, calc(100vw - 48px));

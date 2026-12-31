@@ -4,6 +4,8 @@ import importlib
 from importlib.abc import MetaPathFinder
 import importlib.util
 import json
+import logging
+from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
 import shutil
@@ -123,8 +125,76 @@ def normalize_desktop_stage_message(message):
     return text
 
 
+def _attach_omni_paper(translator, data, here, port, real_user_home):
+    """Mount upstream OmniPaper with isolated data/cache/logs while keeping real Zotero pairing."""
+    translator.app.config['OMNI_STATUS'] = 'disabled'
+    try:
+        import omni_local
+    except ImportError:
+        return None
+
+    # Pre-configure logger into user dataDir/logs so upstream/logs/ is never created.
+    omni_log = logging.getLogger('omni_paper.local')
+    if not omni_log.handlers:
+        (data / 'logs').mkdir(parents=True, exist_ok=True)
+        sink = RotatingFileHandler(
+            data / 'logs' / 'omni-paper.log',
+            maxBytes=512_000,
+            backupCount=2,
+            encoding='utf-8',
+            delay=True,
+        )
+        sink.setFormatter(logging.Formatter('%(asctime)s %(message)s'))
+        try:
+            from utils.logging_setup import SecretRedactingFilter
+            sink.addFilter(SecretRedactingFilter())
+        except ImportError:
+            pass
+        omni_log.addHandler(sink)
+        omni_log.propagate = False
+        omni_log.setLevel(logging.INFO)
+
+    translator.app.config['OMNI_DATA_DIR'] = str(data / 'omni-paper')
+    translator.app.config['OMNI_OUTPUT_DIR'] = str(data / 'translated' / 'omni-paper')
+    translator.app.config['OMNI_HYMT'] = getattr(translator, 'hymt', None)
+    translator.app.config['OMNI_NEXT_RUNTIME'] = lambda: (
+        sys.executable,
+        {
+            **os.environ,
+            'PYTHONPATH': str(here) + os.pathsep + str(here / 'upstream'),
+            'IKUN_ENGINE_JOB': '1',
+        },
+    )
+
+    isolated = bool(
+        os.environ.get('IKUN_ISOLATED_TEST')
+        or os.environ.get('IKUN_QA_DATA_DIR')
+        or os.environ.get('IKUN_BLOCK_EXTERNAL') == '1'
+    )
+    saved_home = os.environ.get('HOME')
+    saved_profile = os.environ.get('USERPROFILE')
+    try:
+        # In normal user runs, write pairing metadata to real %USERPROFILE%\.zotero-pdf2zh so Zotero discovers it.
+        if not isolated and real_user_home:
+            os.environ['HOME'] = real_user_home
+            os.environ['USERPROFILE'] = real_user_home
+        close_omni = omni_local.attach(translator.app, port)
+        translator.app.config['OMNI_STATUS'] = 'ready'
+        return close_omni
+    except Exception as exc:
+        translator.app.config['OMNI_STATUS'] = 'failed'
+        print(f'[IKUN] OmniPaper unavailable: {exc}', file=sys.stderr, flush=True)
+        return None
+    finally:
+        if saved_home is not None:
+            os.environ['HOME'] = saved_home
+        if saved_profile is not None:
+            os.environ['USERPROFILE'] = saved_profile
+
+
 def main():
     boot_started = time.perf_counter()
+    real_user_home = os.environ.get('USERPROFILE') or os.environ.get('HOME') or ''
     parser = argparse.ArgumentParser()
     parser.add_argument('--data-dir', required=True)
     parser.add_argument('--port', type=int, default=8890)
@@ -138,8 +208,9 @@ def main():
     data = Path(opts.data_dir).resolve()
     if data == here or here.parent in data.parents:
         raise RuntimeError('User data must be outside resources')
-    for name in ['home', 'cache', 'tmp', 'logs', 'config', 'translated', 'wenyi']:
+    for name in ['home', 'cache', 'tmp', 'logs', 'config', 'translated', 'wenyi', 'omni-paper']:
         (data / name).mkdir(parents=True, exist_ok=True)
+    (data / 'translated' / 'omni-paper').mkdir(parents=True, exist_ok=True)
     assets = here.parent / 'offline-assets'
     offline_babeldoc = (assets / 'home' / '.cache' / 'babeldoc').resolve()
     if not offline_babeldoc.is_dir():
@@ -156,12 +227,21 @@ def main():
         'HF_HUB_OFFLINE': '1', 'HF_HUB_DISABLE_TELEMETRY': '1', 'GRADIO_ANALYTICS_ENABLED': 'False',
         'ZOTERO_WENYI_DATA_DIR': str(data / 'wenyi'),
         'ZOTERO_WENYI_CACHE_DIR': str(data / 'cache' / 'wenyi'),
+        'OMNI_TEXMF': str(data / 'cache' / 'omni-texmf'),
+        'OMNI_WIN_PROFILE': str(data / 'cache' / 'omni-win-profile'),
+        'OMNI_ARXIV_CACHE': str(data / 'cache' / 'omni-arxiv'),
     })
     os.environ.pop('PYTHONHOME', None)
     os.chdir(data)
     from desktop_runtime import protect_runtime, own_process_tree
     job = own_process_tree(opts.parent_pid)
-    protect_runtime()
+    isolated = bool(
+        os.environ.get('IKUN_ISOLATED_TEST')
+        or os.environ.get('IKUN_QA_DATA_DIR')
+        or os.environ.get('IKUN_BLOCK_EXTERNAL') == '1'
+    )
+    pair_dirs = (Path(real_user_home) / '.zotero-pdf2zh',) if (not isolated and real_user_home) else ()
+    protect_runtime(extra_writable_dirs=pair_dirs)
     # Zero-copy read-only reuse of bundled offline models, core fonts, CMap and tiktoken caches.
     from offline_assets import install as install_offline_assets
     install_offline_assets(offline_babeldoc, data)
@@ -299,6 +379,7 @@ def main():
     translator = server.PDFTranslator(server.args)
     if hasattr(translator, 'hymt'):
         translator.hymt.root = (data / 'hymt-local').resolve()
+    close_omni = _attach_omni_paper(translator, data, here, opts.port, real_user_home)
     from flask import request, jsonify
     original_report_stage = getattr(server.task_manager, 'report_stage', None)
     if callable(original_report_stage):
@@ -324,6 +405,14 @@ def main():
         task_id = str((request.get_json(silent=True) or {}).get('taskId') or '').strip()
         if not task_id:
             return jsonify(status='error', message='taskId is required'), 400
+        monitor = translator.app.extensions.get('omni_monitor')
+        if monitor:
+            omni_cancelled = monitor.cancel(task_id)
+            if omni_cancelled is not None:
+                return jsonify(
+                    status='success' if omni_cancelled else 'error',
+                    message='已取消' if omni_cancelled else '任务正在保存结果或已结束，无法取消。',
+                ), 200 if omni_cancelled else 409
         task = server.task_manager.get_task(task_id)
         if not task:
             return jsonify(status='error', message='task not found'), 404
@@ -345,12 +434,16 @@ def main():
     def only_bundled_engine():
         if stopping.is_set():
             return jsonify(status='error', message='Service shutting down'), 503
-        if 'Zotero' in request.user_agent.string or (request.method == 'POST' and request.path in ('/translate', '/compare', '/crop', '/crop-compare') and (request.get_json(silent=True) or {}).get('fileName')):
+        if (
+            'Zotero' in request.user_agent.string
+            or request.headers.get('X-Omni-Client') == 'zotero-pdf2zh'
+            or (request.method == 'POST' and request.path in ('/translate', '/compare', '/crop', '/crop-compare') and (request.get_json(silent=True) or {}).get('fileName'))
+        ):
             activity.seen(request.path)
         if request.path == '/translate':
             body = request.get_json(silent=True) or {}
             if body.get('engine') != 'pdf2zh_next':
-                return jsonify(status='error', message='请在 Zotero 中选择 pdf2zh_next；此桌面版仅内置该引擎。'), 400
+                return jsonify(status='error', message='请在 Zotero 中选择 pdf2zh_next 或 OmniPaper；此桌面版仅内置这两个引擎。'), 400
     try:
         from importlib.metadata import version as _pkg_version
         bundled_engine_version = _pkg_version('pdf2zh_next')
@@ -390,6 +483,11 @@ def main():
         httpd.serve_forever()
     finally:
         httpd.server_close()
+        if close_omni:
+            try:
+                close_omni()
+            except Exception:
+                pass
         if hasattr(translator, 'hymt') and hasattr(translator.hymt, 'close'):
             translator.hymt.close()
         translator.wenyi.close()

@@ -17,12 +17,14 @@ function registerEnvironment({
   clipboard,
   resources,
   dataDir,
+  getDataDir,
   sidecar,
   settings,
   hub,
   startupMetrics,
 }) {
-  const zotero = new ZoteroManager({ resources, dataDir });
+  const resolveDataDir = () => (typeof getDataDir === 'function' ? getDataDir() : dataDir);
+  const zotero = new ZoteroManager({ resources, dataDir: resolveDataDir() });
   const upstream = new UpstreamChecker({ resources, appVersion: app.getVersion() });
   const updater = new AppUpdater({
     appVersion: app.getVersion(),
@@ -68,7 +70,7 @@ function registerEnvironment({
     return address;
   });
   handle('environment:folder', async (kind) => {
-    const directory = kind === 'resources' ? resources : kind === 'data' ? dataDir : null;
+    const directory = kind === 'resources' ? resources : kind === 'data' ? resolveDataDir() : null;
     if (!directory) throw Error('目录选项无效');
     const error = await shell.openPath(directory);
     if (error) throw Error('无法打开目录，请检查权限');
@@ -130,7 +132,12 @@ function registerEnvironment({
     }
   });
 
-  return { zotero, diagnostics, upstream, updater };
+  const setDataDir = (nextDir) => {
+    zotero.dataDir = nextDir;
+    diagnostics.dataDir = nextDir;
+  };
+
+  return { zotero, diagnostics, upstream, updater, setDataDir };
 }
 
 module.exports = { registerEnvironment };

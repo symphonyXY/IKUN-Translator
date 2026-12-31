@@ -48,6 +48,14 @@ const COUPLED_SYMBOLS = [
     file: 'server/utils/task_manager.py',
     patterns: ['complete_task', 'update_task', 'get_task'],
   },
+  {
+    file: 'server/omni_local.py',
+    patterns: ['OMNI_DATA_DIR', 'OMNI_OUTPUT_DIR', 'OMNI_NEXT_RUNTIME', 'OMNI_HYMT', 'def attach'],
+  },
+  {
+    file: 'server/omni_paper/runtime.py',
+    patterns: ['OMNI_TEXMF', 'OMNI_WIN_PROFILE'],
+  },
 ];
 
 const sources = JSON.parse(await readFile(path.join(root, 'scripts', 'backend-sources.json'), 'utf8'));
@@ -113,7 +121,7 @@ if (
 ) {
   console.log('  当前无需同步；保持现有锁定版本即可。');
 } else {
-  if (server.length || other.length) {
+  if (server.length || other.length || result.upstream.truncated) {
     console.log('  1) 仅同步服务端提交: node scripts/prepare-backend.mjs --refresh-server');
   }
   if (result.upstream.latestRelease?.tag && result.upstream.latestRelease.tag !== localPluginVersion) {

@@ -39,6 +39,7 @@ export function useWorkbench() {
   const [port, setPort] = useState('8890');
   const [record, setRecord] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
+  const [storage, setStorage] = useState<StorageInfo | null>(null);
 
   const flash = useCallback((text: string) => {
     const clean = text
@@ -88,10 +89,24 @@ export function useWorkbench() {
       .then(update)
       .catch((error) => flash(String(error)));
     const errorOff = window.desktop?.onError(flash);
+    const paperDownloadOff = window.desktop?.onPaperDownloaded?.((info) => {
+      if (info?.fileName) flash(`已保存 ${info.fileName}`);
+    });
+    const storageOff = window.desktop?.onStorageChanged?.((info) => {
+      if (alive && info) setStorage(info);
+    });
+    void window.desktop
+      ?.getStorageInfo?.()
+      .then((info) => {
+        if (alive && info) setStorage(info);
+      })
+      .catch(() => {});
     return () => {
       alive = false;
       off?.();
       errorOff?.();
+      paperDownloadOff?.();
+      storageOff?.();
     };
   }, [flash]);
 
@@ -243,6 +258,28 @@ export function useWorkbench() {
       }
     });
 
+  const chooseDataDir = () =>
+    engineAction(async () => {
+      const result = await window.desktop?.chooseDataDir?.();
+      if (!result || result.canceled) return;
+      setStorage(result);
+      if (result.changed) {
+        flash(`数据与译文目录已切换为 ${result.dataDir}（原目录历史文件已保留）`);
+      } else {
+        flash('目录未变化');
+      }
+    });
+
+  const resetDataDir = () =>
+    engineAction(async () => {
+      const result = await window.desktop?.resetDataDir?.();
+      if (!result) return;
+      setStorage(result);
+      if (result.changed) {
+        flash(`已恢复默认数据目录：${result.dataDir}（原目录历史文件已保留）`);
+      }
+    });
+
   const refreshView = useCallback(() => {
     void environment.refresh();
     void window.desktop?.getActivity().then((value) => {
@@ -297,6 +334,9 @@ export function useWorkbench() {
     openExternal,
     preview,
     clearCache,
+    storage,
+    chooseDataDir,
+    resetDataDir,
     refreshView,
     contact,
     engineAction,

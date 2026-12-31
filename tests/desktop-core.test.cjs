@@ -20,10 +20,10 @@ test('saved capsule positions remain fully visible across removed monitors and n
  assert.deepEqual(visiblePosition({x:1900,y:1020},displays,displays[1]),{x:1612,y:968});
  assert.deepEqual(visiblePosition({x:-1800,y:800},[displays[1]]),{x:1612,y:968});
 });
-test('scratch cleanup is bounded and retains translated PDFs, history and offline assets',async()=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'ikun-cache-'));for(const dir of ['tmp/nested','translated','home/.cache/babeldoc'])fs.mkdirSync(path.join(root,dir),{recursive:true});
- fs.writeFileSync(path.join(root,'tmp/nested/scratch'),'12345');fs.writeFileSync(path.join(root,'translated/translated.pdf'),'keep');fs.writeFileSync(path.join(root,'desktop-activity.json'),'keep');
- assert.deepEqual(await clearScratch(root),{bytes:5,files:1});assert.ok(fs.existsSync(path.join(root,'translated/translated.pdf')));assert.ok(fs.existsSync(path.join(root,'desktop-activity.json')));
+test('scratch cleanup is bounded and retains translated PDFs, history, OmniPaper cache, TeX cache and offline assets',async()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'ikun-cache-'));for(const dir of ['tmp/nested','translated/omni-paper','omni-paper','cache/omni-texmf','cache/omni-win-profile','cache/omni-arxiv','home/.cache/babeldoc'])fs.mkdirSync(path.join(root,dir),{recursive:true});
+ fs.writeFileSync(path.join(root,'tmp/nested/scratch'),'12345');fs.writeFileSync(path.join(root,'translated/translated.pdf'),'keep');fs.writeFileSync(path.join(root,'translated/omni-paper/paper.pdf'),'keep');fs.writeFileSync(path.join(root,'omni-paper/translations.sqlite3'),'keep');fs.writeFileSync(path.join(root,'cache/omni-texmf/pkg.sty'),'keep');fs.writeFileSync(path.join(root,'cache/omni-win-profile/font.cache'),'keep');fs.writeFileSync(path.join(root,'cache/omni-arxiv/2601.00001.src'),'keep');fs.writeFileSync(path.join(root,'desktop-activity.json'),'keep');
+ assert.deepEqual(await clearScratch(root),{bytes:5,files:1});assert.ok(fs.existsSync(path.join(root,'translated/translated.pdf')));assert.ok(fs.existsSync(path.join(root,'translated/omni-paper/paper.pdf')));assert.ok(fs.existsSync(path.join(root,'omni-paper/translations.sqlite3')));assert.ok(fs.existsSync(path.join(root,'cache/omni-texmf/pkg.sty')));assert.ok(fs.existsSync(path.join(root,'cache/omni-win-profile/font.cache')));assert.ok(fs.existsSync(path.join(root,'cache/omni-arxiv/2601.00001.src')));assert.ok(fs.existsSync(path.join(root,'desktop-activity.json')));
  const outside=fs.mkdtempSync(path.join(os.tmpdir(),'ikun-protected-'));fs.writeFileSync(path.join(outside,'keep'),'keep');fs.symlinkSync(outside,path.join(root,'tmp/link'),'junction');
  await assert.rejects(clearScratch(root),/链接/);assert.equal(fs.readFileSync(path.join(outside,'keep'),'utf8'),'keep');
 });

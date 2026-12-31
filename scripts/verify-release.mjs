@@ -17,7 +17,7 @@ try{
  check('打包载荷复制完成，无开发脚本/缓存与 portable 残留',{files:initial.length});
  const before=new Map();for(const f of initial)before.set(f,await hash(f));
  await fs.mkdir(prefs,{recursive:true});await fs.mkdir(data,{recursive:true});const servicePort=await freePort();
- await fs.writeFile(path.join(prefs,'settings.json'),JSON.stringify({port:servicePort,notifications:false,closeBehavior:'exit'}));
+ await fs.writeFile(path.join(prefs,'settings.json'),JSON.stringify({port:servicePort,dataDir:data,notifications:false,closeBehavior:'exit'}));
  const system=process.env.SystemRoot||'C:\\Windows',env={...process.env};for(const key of Object.keys(env))if(/^(path|python.*|electron_run_as_node)$/i.test(key))delete env[key];
  env.PATH=[path.join(system,'System32'),system,path.join(system,'System32/Wbem'),path.join(system,'System32/WindowsPowerShell/v1.0')].join(';');env.LOCALAPPDATA=localRoot;env.APPDATA=roamingRoot;env.IKUN_BLOCK_EXTERNAL='1';env.HTTP_PROXY='http://127.0.0.1:9';env.HTTPS_PROXY='http://127.0.0.1:9';env.NO_PROXY='127.0.0.1,localhost,::1';
  check('隔离 PATH 不含 Python/Node，Python 外网连接由审计钩子阻断',env.PATH);
@@ -34,8 +34,9 @@ try{
   check(`${scale*100}% Windows 原生任务栏属性与窗口图标句柄`,identity);
   await client.evaluate("qaElectron.session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(details,callback)=>callback({cancel:true})); true");
   const engine=await until(async()=>{const state=await client.renderer('window.desktop.getEngine()');return state.status==='running'&&state;},'离线引擎启动');
-  const health=await (await fetch(`http://127.0.0.1:${servicePort}/health`)).json();assert.equal(health.pid,engine.pid);assert.equal(health.status,'ok');
-  assert.equal(await client.evaluate("qaElectron.app.getPath('userData')"),data);
+  const health=await (await fetch(`http://127.0.0.1:${servicePort}/health`)).json();assert.equal(health.pid,engine.pid);assert.equal(health.status,'ok');assert.equal(health.omniPaper,true);
+  assert.equal(await client.evaluate("qaElectron.app.getPath('userData')"),path.join(data,'runtime-shell'));
+  assert.equal(await fs.realpath(health.outputDir),await fs.realpath(path.join(data,'translated')));
   const runResult={scale,engine,health,screenshots:[]};report.runs.push(runResult);
   const observed=[processes()].flat().filter(p=>!baselineIds.has(p.ProcessId));runResult.processes=observed;runResult.consoleWindows=consoleWindows(path.join(appDir,'resources/python-runtime/python.exe'),observed.filter(p=>p.Name==='conhost.exe'&&[child.pid,engine.pid].includes(p.ParentProcessId)).map(p=>p.ProcessId));assert.ok(runResult.consoleWindows.every(w=>!w.visible),'出现可见控制台窗口');
   check(`${scale*100}% 真 EXE /health、隔离用户数据目录和无可见控制台窗口`,{pid:child.pid,backend:engine.pid});

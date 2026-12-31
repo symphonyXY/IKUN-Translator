@@ -7,7 +7,8 @@ const UPSTREAM_REPO = 'guaguastandup/zotero-pdf2zh';
 const APP_REPO = 'symphonyXY/IKUN-Translator';
 const COOLDOWN_MS = 30 * 1000;
 const REQUEST_TIMEOUT_MS = 12 * 1000;
-const MAX_DIFF_BYTES = 2 * 1024 * 1024;
+const DIFF_TIMEOUT_MS = 25 * 1000;
+const MAX_DIFF_SCAN_BYTES = 32 * 1024 * 1024;
 
 const DEPENDENCY_BASELINE_FILES = new Set([
   'server/requirements.txt',
@@ -108,25 +109,30 @@ function parseCommitsAtom(xml) {
   return commits;
 }
 
+/** 解析单行 git unified diff 头（支持带引号路径与重命名）。 */
+function parseDiffHeaderLine(line, names) {
+  if (!line.startsWith('diff --git ')) return;
+  const quoted = line.match(/^diff --git "a\/((?:[^"\\]|\\.)+)" "b\/((?:[^"\\]|\\.)+)"$/);
+  if (quoted) {
+    const a = quoted[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+    const b = quoted[2].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+    names.add(b);
+    if (a !== b) names.add(a);
+    return;
+  }
+  const plain = line.match(/^diff --git a\/(.+?) b\/(.+?)$/);
+  if (plain) {
+    names.add(plain[2]);
+    if (plain[1] !== plain[2]) names.add(plain[1]);
+  }
+}
+
 /** 解析 git unified diff（.diff）中的全部变更文件路径（支持带引号路径与重命名）。 */
 function parseDiffFilenames(diffText) {
   const names = new Set();
   const lines = String(diffText || '').split(/\r?\n/);
   for (const line of lines) {
-    if (!line.startsWith('diff --git ')) continue;
-    const quoted = line.match(/^diff --git "a\/((?:[^"\\]|\\.)+)" "b\/((?:[^"\\]|\\.)+)"$/);
-    if (quoted) {
-      const a = quoted[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-      const b = quoted[2].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-      names.add(b);
-      if (a !== b) names.add(a);
-      continue;
-    }
-    const plain = line.match(/^diff --git a\/(.+?) b\/(.+?)$/);
-    if (plain) {
-      names.add(plain[2]);
-      if (plain[1] !== plain[2]) names.add(plain[1]);
-    }
+    parseDiffHeaderLine(line, names);
   }
   return Array.from(names);
 }
@@ -286,10 +292,12 @@ class UpstreamChecker {
 
     let response;
     try {
+      const timeoutMs = options.timeoutMs || REQUEST_TIMEOUT_MS;
+      const { useEtag: _useEtag, timeoutMs: _timeoutMs, ...fetchOptions } = options;
       response = await this.fetcher(url, {
-        ...options,
+        ...fetchOptions,
         headers,
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
       if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
@@ -299,7 +307,7 @@ class UpstreamChecker {
     }
 
     if (response.status === 304 && cached) {
-      return { status: 304, text: cached.text, headers: response.headers };
+      return { status: 304, cached, text: cached.text, headers: response.headers };
     }
     return { status: response.status, response, headers: response.headers };
   }
@@ -330,12 +338,38 @@ class UpstreamChecker {
     };
   }
 
-  async _fetchTextWithEtag(url, { allowNotFound = false, allowTooLarge = false } = {}) {
+  async _fetchTextWithEtag(url, { allowNotFound = false } = {}) {
     const result = await this._fetch(url, { useEtag: true });
     if (result.status === 304) return { status: 304, text: result.text };
     if (allowNotFound && result.status === 404) return { status: 404, text: '' };
-    if (allowTooLarge && (result.status === 406 || result.status === 422)) {
-      return { status: result.status, text: '', truncated: true };
+    if (result.status === 429) {
+      throw Error('GitHub 访问过于频繁，请稍后再试。');
+    }
+    if (!result.response?.ok) {
+      throw Error(`GitHub 返回异常（HTTP ${result.status}），请稍后重试。`);
+    }
+    const text = await result.response.text();
+    const etag = result.headers?.get?.('etag');
+    if (etag) this.etags.set(url, { etag, text });
+    return { status: result.status, text };
+  }
+
+  /**
+   * 流式扫描 .diff 文件头（仅提取 diff --git 路径，不缓存正文字节），
+   * 即使跨版本含大型字体/压缩包也能低内存统计完整变更分布。
+   */
+  async _fetchDiffFilenames(url) {
+    const result = await this._fetch(url, { useEtag: true, timeoutMs: DIFF_TIMEOUT_MS });
+    if (result.status === 304 && result.cached) {
+      return {
+        status: 304,
+        files: result.cached.files || [],
+        truncated: Boolean(result.cached.truncated),
+      };
+    }
+    if (result.status === 404) return { status: 404, files: [], truncated: false };
+    if (result.status === 406 || result.status === 422) {
+      return { status: result.status, files: [], truncated: true };
     }
     if (result.status === 429) {
       throw Error('GitHub 访问过于频繁，请稍后再试。');
@@ -343,17 +377,61 @@ class UpstreamChecker {
     if (!result.response?.ok) {
       throw Error(`GitHub 返回异常（HTTP ${result.status}），请稍后重试。`);
     }
-    const contentLength = Number(result.headers?.get?.('content-length') || 0);
-    if (allowTooLarge && contentLength > MAX_DIFF_BYTES) {
-      return { status: 200, text: '', truncated: true };
+
+    const names = new Set();
+    let truncated = false;
+    const body = result.response.body;
+
+    if (body && typeof body.getReader === 'function') {
+      const reader = body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let scannedBytes = 0;
+      let pending = '';
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          scannedBytes += value.byteLength || value.length || 0;
+          pending += decoder.decode(value, { stream: true });
+          let newline = pending.indexOf('\n');
+          while (newline !== -1) {
+            const line = pending.slice(0, newline).replace(/\r$/, '');
+            if (line.startsWith('diff --git ')) parseDiffHeaderLine(line, names);
+            pending = pending.slice(newline + 1);
+            newline = pending.indexOf('\n');
+          }
+          if (pending.length > 8192 && !pending.startsWith('diff --git ')) {
+            pending = '';
+          }
+          if (scannedBytes > MAX_DIFF_SCAN_BYTES) {
+            truncated = true;
+            await reader.cancel().catch(() => {});
+            break;
+          }
+        }
+        pending += decoder.decode();
+        if (pending) {
+          for (const line of pending.split(/\r?\n/)) {
+            if (line.startsWith('diff --git ')) parseDiffHeaderLine(line, names);
+          }
+        }
+      } finally {
+        try {
+          reader.releaseLock();
+        } catch {}
+      }
+    } else {
+      const text = await result.response.text();
+      if (text.length > MAX_DIFF_SCAN_BYTES) truncated = true;
+      for (const file of parseDiffFilenames(text.slice(0, MAX_DIFF_SCAN_BYTES))) {
+        names.add(file);
+      }
     }
-    const text = await result.response.text();
-    if (allowTooLarge && text.length > MAX_DIFF_BYTES) {
-      return { status: 200, text, truncated: true };
-    }
+
+    const files = Array.from(names);
     const etag = result.headers?.get?.('etag');
-    if (etag) this.etags.set(url, { etag, text });
-    return { status: result.status, text, truncated: false };
+    if (etag && !truncated) this.etags.set(url, { etag, files, truncated: false });
+    return { status: result.status, files, truncated };
   }
 
   async check({ force = false } = {}) {
@@ -402,17 +480,13 @@ class UpstreamChecker {
       status = 'ahead';
 
       const diffUrl = `https://github.com/${UPSTREAM_REPO}/compare/${encodeURIComponent(localCommit)}...main.diff`;
-      const diffRes = await this._fetchTextWithEtag(diffUrl, {
-        allowNotFound: true,
-        allowTooLarge: true,
-      });
+      const diffRes = await this._fetchDiffFilenames(diffUrl);
       if (diffRes.status === 404) {
         historyRewritten = true;
         status = 'diverged';
-      } else if (diffRes.truncated) {
-        truncated = true;
       } else {
-        files = parseDiffFilenames(diffRes.text);
+        files = diffRes.files || [];
+        truncated = Boolean(diffRes.truncated);
         if (!files.length && aheadBy > 0 && localIndex < 0) {
           // 既不在最近提交窗口里又拿不到 diff，保守按改动较大处理
           truncated = true;

@@ -11,8 +11,9 @@ const sourceFilter = (source) => {
   if (exclusions.has(base)) return false;
   if (binaryExtensions.test(base)) return false;
   const normalized = source.replaceAll('\\', '/');
-  // 剔除大体积演示动图与上游说明配图，保留全部源码与文本文档。
+  // 剔除大体积演示动图、已随运行资源分发的压缩字体与上游说明配图，保留全部源码、字体许可与文本文档。
   if (normalized.endsWith('.gif')) return false;
+  if (normalized.endsWith('.ttf.xz')) return false;
   if (normalized.includes('/babeldoc-source/docs/images/')) return false;
   if (normalized.includes('/public/assets/fonts/')) return false;
   return true;
